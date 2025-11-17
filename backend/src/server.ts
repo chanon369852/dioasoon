@@ -124,6 +124,51 @@ app.get('/health/live', (_req: Request, res: Response) => {
   res.json({ status: 'alive' });
 });
 
+// API Info endpoint
+app.get('/api/info', (_req: Request, res: Response) => {
+  res.json({
+    name: 'RGA Dashboard API',
+    version: '1.0.0',
+    status: 'operational',
+    baseUrl: `${API_PREFIX}`,
+    documentation: '/api-docs',
+    endpoints: {
+      auth: `${API_PREFIX}/auth`,
+      users: `${API_PREFIX}/users`,
+      tenants: `${API_PREFIX}/tenants`,
+      campaigns: `${API_PREFIX}/campaigns`,
+      metrics: `${API_PREFIX}/metrics`,
+      alerts: `${API_PREFIX}/alerts`,
+      reports: `${API_PREFIX}/reports`,
+      integrations: `${API_PREFIX}/integrations`,
+      webhooks: `${API_PREFIX}/webhooks`,
+    },
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// API v1 root endpoint
+app.get(`${API_PREFIX}`, (_req: Request, res: Response) => {
+  res.json({
+    message: 'RGA Dashboard API v1',
+    version: '1.0.0',
+    status: 'operational',
+    documentation: '/api-docs',
+    endpoints: {
+      auth: `${API_PREFIX}/auth`,
+      users: `${API_PREFIX}/users`,
+      tenants: `${API_PREFIX}/tenants`,
+      campaigns: `${API_PREFIX}/campaigns`,
+      metrics: `${API_PREFIX}/metrics`,
+      alerts: `${API_PREFIX}/alerts`,
+      reports: `${API_PREFIX}/reports`,
+      integrations: `${API_PREFIX}/integrations`,
+      webhooks: `${API_PREFIX}/webhooks`,
+    },
+    timestamp: new Date().toISOString(),
+  });
+});
+
 // API Routes
 // Bootstrap endpoint (no authentication required, only works when no tenants exist)
 app.use(`${API_PREFIX}/bootstrap`, bootstrapRoutes);

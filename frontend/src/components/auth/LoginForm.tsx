@@ -1,20 +1,16 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
 import { Alert, AlertDescription } from '../ui/alert';
 import { 
-  Mail, 
+  User,
   Lock, 
-  Building, 
-  AlertCircle, 
   Eye, 
   EyeOff,
   LogIn,
-  ArrowRight
+  AlertCircle
 } from 'lucide-react';
 import { login } from '../../services/api';
-import GoogleLoginButton from './GoogleLoginButton';
 
 interface LoginFormProps {
   onForgotPassword?: () => void;
@@ -48,143 +44,117 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onForgotPassword, onRegist
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md border-0 shadow-2xl bg-white/80 backdrop-blur-sm">
-        <CardHeader className="text-center pb-2">
-          <div className="mx-auto mb-4 p-3 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full">
-            <LogIn className="h-8 w-8 text-white" />
-          </div>
-          <CardTitle className="text-2xl text-gray-900">เข้าสู่ระบบ</CardTitle>
-          <CardDescription className="text-gray-600">
-            เข้าสู่ระบบ RGA Dashboard
-          </CardDescription>
-        </CardHeader>
-        
-        <CardContent className="space-y-6">
-          {error && (
-            <Alert className="border-red-200 bg-red-50">
-              <AlertCircle className="h-4 w-4 text-red-600" />
-              <AlertDescription className="text-red-800">{error}</AlertDescription>
-            </Alert>
-          )}
+    <div className="min-h-screen flex items-center justify-center bg-[#e5e5ea]">
+      <div className="relative w-full max-w-5xl px-4">
+        {/* Big soft shadow under the whole card */}
+        <div className="pointer-events-none absolute inset-x-10 -bottom-10 h-10 rounded-full bg-black/30 blur-2xl" />
 
-          {/* Google Login */}
-          <GoogleLoginButton
-            tenantId={formData.tenantId}
-            onError={handleGoogleError}
-            className="border-gray-300 hover:bg-gray-50"
-          />
-
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-300" />
+        {/* Main popup card */}
+        <div className="relative flex rounded-[32px] overflow-hidden shadow-[0_28px_60px_rgba(0,0,0,0.6)]">
+          {/* Left side - dark login area */}
+          <div className="w-1/2 bg-gradient-to-b from-[#161616] via-[#111111] to-[#050505] px-14 py-12 flex flex-col justify-center">
+            <div className="mb-10">
+              <h1 className="text-4xl font-bold text-white mb-2">Sign In</h1>
+              <p className="text-sm text-gray-200">
+                Login/Sign In screens for a Gym Management
+              </p>
             </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-white px-2 text-gray-500">หรือ</span>
-            </div>
-          </div>
 
-          {/* Email/Password Login */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                รหัสองค์กร (Tenant ID)
-              </label>
-              <div className="relative">
-                <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+            {error && (
+              <div className="mb-4">
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-200 mb-2">
+                  Username
+                </label>
                 <input
                   type="text"
-                  value={formData.tenantId}
-                  onChange={(e) => setFormData({ ...formData, tenantId: e.target.value })}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                  placeholder="my-company"
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                อีเมล
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-                <input
-                  type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                  placeholder="your@email.com"
+                  className="w-full px-4 py-3 bg-white text-gray-900 border border-transparent rounded-xl shadow-[0_4px_0_rgba(0,0,0,0.35)] focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 placeholder-gray-400"
+                  placeholder="Enter your username"
                   required
                 />
               </div>
-            </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                รหัสผ่าน
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                  placeholder="รหัสผ่านของคุณ"
-                  required
-                />
+              <div>
+                <label className="block text-sm font-medium text-gray-200 mb-2">
+                  Password
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    className="w-full px-4 py-3 bg-white text-gray-900 border border-transparent rounded-xl shadow-[0_4px_0_rgba(0,0,0,0.35)] focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 placeholder-gray-400"
+                    placeholder="Enter your password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  >
+                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </button>
+                </div>
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  onClick={() => navigate('/forgot-password')}
+                  className="mt-2 text-xs text-[#4C7DFF] hover:underline"
                 >
-                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  Forgot Password ?
                 </button>
               </div>
-            </div>
 
-            <Button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-lg font-semibold"
-            >
-              {loading ? (
-                <div className="flex items-center space-x-2">
-                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                  <span>กำลังเข้าสู่ระบบ...</span>
-                </div>
-              ) : (
-                <div className="flex items-center space-x-2">
-                  <span>เข้าสู่ระบบ</span>
-                  <ArrowRight className="h-5 w-5" />
-                </div>
-              )}
-            </Button>
-          </form>
+              <div className="flex items-center">
+                <input
+                  id="remember-me"
+                  name="remember-me"
+                  type="checkbox"
+                  className="h-4 w-4 rounded border-gray-500 bg-transparent text-orange-500 focus:ring-orange-500"
+                />
+                <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-200">
+                  Remember me
+                </label>
+              </div>
 
-          <div className="space-y-3 text-center">
-            <button
-              type="button"
-              onClick={() => navigate('/forgot-password')}
-              className="text-blue-600 hover:text-blue-800 text-sm transition-colors"
-            >
-              ลืมรหัสผ่าน?
-            </button>
-            
-            <div className="text-sm text-gray-600">
-              ยังไม่มีบัญชี?{' '}
-              <button
-                type="button"
-                onClick={() => navigate('/register')}
-                className="text-blue-600 hover:text-blue-800 font-medium transition-colors"
-              >
-                สมัครสมาชิก
-              </button>
+              <div className="pt-4 flex justify-center">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="min-w-[180px] px-10 py-3 bg-[#D85A06] text-white text-lg rounded-[999px] shadow-[0_10px_0_rgba(0,0,0,0.45)] hover:shadow-[0_14px_0_rgba(0,0,0,0.45)] hover:-translate-y-0.5 active:translate-y-0 active:shadow-[0_6px_0_rgba(0,0,0,0.45)] transition-all duration-150 flex items-center justify-center"
+                >
+                  {loading ? (
+                    <div className="flex items-center justify-center space-x-2">
+                      <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent" />
+                      <span>Signing in...</span>
+                    </div>
+                  ) : (
+                    'Sign In'
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* Right side - orange preview area */}
+          <div className="w-1/2 bg-[#f97316] flex items-center justify-center px-10">
+            <div className="bg-[#050816] rounded-2xl shadow-[0_18px_40px_rgba(0,0,0,0.7)] px-6 py-4 min-w-[260px]">
+              <div className="h-40 flex items-center justify-center">
+                <span className="text-white/80 text-sm">Dashboard Preview</span>
+              </div>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 };

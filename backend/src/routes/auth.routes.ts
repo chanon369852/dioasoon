@@ -6,13 +6,76 @@ import dotenv from "dotenv";
 import { body } from 'express-validator';
 import { validate } from '../middleware/validate.middleware';
 import { authenticate } from '../middleware/auth.middleware';
-import { getCurrentUser } from '../controllers/auth.controller';
+import { 
+  getCurrentUser, 
+  register, 
+  login, 
+  verifyEmail, 
+  resendVerificationEmail,
+  forgotPassword,
+  resetPassword
+} from '../controllers/auth.controller';
 import { asyncHandler } from '../middleware/error.middleware';
 
 dotenv.config();
 const router = Router();
 
-// REGISTER
+/**
+ * @swagger
+ * /api/v1/auth/register:
+ *   post:
+ *     summary: Register a new user
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - password
+ *               - tenantId
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: user@example.com
+ *               password:
+ *                 type: string
+ *                 minLength: 8
+ *                 example: SecurePass123!
+ *               tenantId:
+ *                 type: string
+ *                 example: tenant-uuid
+ *               firstName:
+ *                 type: string
+ *                 example: John
+ *               lastName:
+ *                 type: string
+ *                 example: Doe
+ *               role:
+ *                 type: string
+ *                 example: viewer
+ *     responses:
+ *       201:
+ *         description: User registered successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                 token:
+ *                   type: string
+ *                 user:
+ *                   type: object
+ *                 verificationToken:
+ *                   type: string
+ *       400:
+ *         description: Bad request
+ */
 router.post(
   "/register",
   body('email').isEmail(),
@@ -22,120 +85,153 @@ router.post(
   body('lastName').optional().isString(),
   body('role').optional().isString(),
   validate,
-  async (req, res) => {
-    try {
-      const { email, password, firstName, lastName, tenantId, role } = req.body;
-      if (!email || !password || !tenantId) {
-        return res.status(400).json({ message: "Email, password and tenantId are required" });
-      }
-
-      const existingUser = await prisma.user.findFirst({ where: { email, tenantId } });
-      if (existingUser) return res.status(400).json({ message: "User already exists" });
-
-      const hashedPassword = await bcrypt.hash(password, 10);
-
-      const user = await prisma.user.create({
-        data: {
-          email,
-          passwordHash: hashedPassword,
-          firstName,
-          lastName,
-          tenantId,
-          role: role || 'viewer',
-        },
-        include: { tenant: true }
-      });
-
-      const secret: Secret = (process.env.JWT_SECRET || "change-me") as Secret;
-      const signOpts: SignOptions = { expiresIn: (process.env.JWT_EXPIRES_IN || '7d') as any };
-      const token = jwt.sign(
-        { userId: user.id, tenantId: user.tenantId, email: user.email, role: user.role },
-        secret,
-        signOpts
-      );
-
-      const { passwordHash, ...safeUser } = user as any;
-      return res.json({ token, user: safeUser });
-    } catch (err) {
-      return res.status(500).json({ message: "Internal server error", error: err });
-    }
-  }
+  asyncHandler(register)
 );
 
-// LOGIN
+/**
+ * @swagger
+ * /api/v1/auth/login:
+ *   post:
+ *     summary: Login user
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - password
+ *               - tenantId
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: user@example.com
+ *               password:
+ *                 type: string
+ *                 minLength: 8
+ *                 example: SecurePass123!
+ *               tenantId:
+ *                 type: string
+ *                 example: tenant-uuid
+ *     responses:
+ *       200:
+ *         description: Login successful
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                 token:
+ *                   type: string
+ *                 user:
+ *                   type: object
+ *       401:
+ *         description: Invalid credentials
+ */
 router.post(
   "/login",
   body('email').isEmail(),
   body('password').isString().isLength({ min: 8 }),
   body('tenantId').isString().notEmpty(),
   validate,
-  async (req, res) => {
-    try {
-      const { email, password, tenantId } = req.body;
-      if (!email || !password || !tenantId) return res.status(400).json({ message: "Email, password and tenantId required" });
-
-      const user = await prisma.user.findFirst({ where: { email, tenantId } });
-      if (!user) return res.status(404).json({ message: "User not found" });
-
-      const isValid = await bcrypt.compare(password, (user as any).passwordHash);
-      if (!isValid) return res.status(401).json({ message: "Invalid credentials" });
-
-      const secret: Secret = (process.env.JWT_SECRET || "change-me") as Secret;
-      const signOpts: SignOptions = { expiresIn: (process.env.JWT_EXPIRES_IN || '7d') as any };
-      const token = jwt.sign(
-        { userId: user.id, tenantId: user.tenantId, email: user.email, role: user.role },
-        secret,
-        signOpts
-      );
-
-      const { passwordHash, ...safeUser } = user as any;
-      return res.json({ token, user: safeUser });
-    } catch (err) {
-      return res.status(500).json({ message: "Internal server error", error: err });
-    }
-  }
+  asyncHandler(login)
 );
 
-// FORGOT PASSWORD
+/**
+ * @swagger
+ * /api/v1/auth/verify-email:
+ *   post:
+ *     summary: Verify email address
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - token
+ *             properties:
+ *               token:
+ *                 type: string
+ *                 example: verification-token-from-email
+ *     responses:
+ *       200:
+ *         description: Email verified successfully
+ *       400:
+ *         description: Invalid or expired token
+ */
+router.post(
+  "/verify-email",
+  body('token').isString().notEmpty(),
+  validate,
+  asyncHandler(verifyEmail)
+);
+
+/**
+ * @swagger
+ * /api/v1/auth/resend-verification:
+ *   post:
+ *     summary: Resend verification email
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: user@example.com
+ *     responses:
+ *       200:
+ *         description: Verification email sent
+ */
+router.post(
+  "/resend-verification",
+  body('email').isEmail(),
+  validate,
+  asyncHandler(resendVerificationEmail)
+);
+
+// FORGOT PASSWORD (with email service)
 router.post(
   "/forgot-password",
   body('email').isEmail(),
   validate,
-  async (req, res) => {
-      try {
-        const { email } = req.body;
-        
-        const user = await prisma.user.findFirst({ where: { email } });
-        
-        // Always return success to prevent email enumeration
-        if (!user) {
-          return res.json({ 
-            message: 'If an account with this email exists, a password reset link has been sent.' 
-          });
-        }
+  asyncHandler(forgotPassword)
+);
 
-        // Generate reset token (valid for 1 hour)
-        const secret: Secret = (process.env.JWT_SECRET || "change-me") as Secret;
-        const resetToken = jwt.sign(
-          { userId: user.id, email: user.email },
-          secret,
-          { expiresIn: '1h' }
-        );
-
-        // In a real application, you would send this via email
-        // For demo purposes, we'll just return it
-        return res.json({ 
-          message: 'Password reset link generated (demo mode)',
-          resetToken, // Remove this in production
-          resetUrl: `${process.env.FRONTEND_URL || 'http://localhost:3000'}/reset-password?token=${resetToken}`
-        });
-      } catch (err) {
-        return res.status(500).json({ message: "Internal server error", error: err });
-      }
-    }
-  );
-
-// GET CURRENT USER (requires authentication)
+/**
+ * @swagger
+ * /api/v1/auth/me:
+ *   get:
+ *     summary: Get current user
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Current user information
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 user:
+ *                   type: object
+ *       401:
+ *         description: Unauthorized
+ */
 router.get(
   "/me",
   authenticate,
@@ -153,21 +249,21 @@ router.post(
       select: { id: true, email: true, role: true, tenantId: true },
     });
 
-    if (!user) {
+        if (!user) {
       return res.status(404).json({ message: 'User not found' });
-    }
+        }
 
-    const secret: Secret = (process.env.JWT_SECRET || "change-me") as Secret;
+        const secret: Secret = (process.env.JWT_SECRET || "change-me") as Secret;
     const signOpts: SignOptions = { expiresIn: (process.env.JWT_EXPIRES_IN || '7d') as any };
     const newToken = jwt.sign(
       { userId: user.id, tenantId: user.tenantId, email: user.email, role: user.role },
-      secret,
+          secret,
       signOpts
-    );
+        );
 
     return res.json({ token: newToken });
   })
-);
+  );
 
 // RESET PASSWORD
 router.post(
@@ -175,41 +271,7 @@ router.post(
   body('token').isString().notEmpty(),
   body('newPassword').isString().isLength({ min: 8 }),
   validate,
-  async (req, res) => {
-      try {
-        const { token, newPassword } = req.body;
-        
-        // Verify reset token
-        let decoded: any;
-        try {
-          const secret: Secret = (process.env.JWT_SECRET || "change-me") as Secret;
-          decoded = jwt.verify(token, secret);
-        } catch (error) {
-          return res.status(400).json({ message: 'Invalid or expired reset token' });
-        }
-
-        const user = await prisma.user.findFirst({
-          where: { id: decoded.userId, email: decoded.email },
-        });
-
-        if (!user) {
-          return res.status(400).json({ message: 'Invalid reset token' });
-        }
-
-        // Hash new password
-        const hashedPassword = await bcrypt.hash(newPassword, 10);
-
-        // Update password
-        await prisma.user.update({
-          where: { id: user.id },
-          data: { passwordHash: hashedPassword },
-        });
-
-        return res.json({ message: 'Password reset successfully' });
-      } catch (err) {
-        return res.status(500).json({ message: "Internal server error", error: err });
-      }
-    }
+  asyncHandler(resetPassword)
 );
 
 export default router;

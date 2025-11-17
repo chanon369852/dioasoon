@@ -9,13 +9,45 @@ import { validate } from '../middleware/validate.middleware';
 const router = Router();
 router.use(authenticate);
 
-// GET all tenants (require manage_tenants permission)
+/**
+ * @swagger
+ * /api/v1/tenants:
+ *   get:
+ *     summary: List all tenants
+ *     tags: [Tenants]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: List of tenants
+ *       401:
+ *         description: Unauthorized
+ */
 router.get("/", requirePermission(PERMISSIONS.manage_tenants), async (_req, res) => {
   const tenants = await prisma.tenant.findMany({ include: { users: true, alertHistory: true } });
   return res.json(tenants);
 });
 
-// GET tenant by ID
+/**
+ * @swagger
+ * /api/v1/tenants/{id}:
+ *   get:
+ *     summary: Get tenant by ID
+ *     tags: [Tenants]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Tenant information
+ *       404:
+ *         description: Tenant not found
+ */
 router.get("/:id", requirePermission(PERMISSIONS.manage_tenants), param('id').isString().notEmpty(), validate, async (req, res) => {
   const tenant = await prisma.tenant.findUnique({
     where: { id: req.params.id },
@@ -25,7 +57,36 @@ router.get("/:id", requirePermission(PERMISSIONS.manage_tenants), param('id').is
   return res.json(tenant);
 });
 
-// CREATE tenant
+/**
+ * @swagger
+ * /api/v1/tenants:
+ *   post:
+ *     summary: Create a new tenant
+ *     tags: [Tenants]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - name
+ *               - slug
+ *             properties:
+ *               name:
+ *                 type: string
+ *                 example: My Company
+ *               slug:
+ *                 type: string
+ *                 example: my-company
+ *     responses:
+ *       201:
+ *         description: Tenant created successfully
+ *       400:
+ *         description: Bad request
+ */
 router.post(
   "/",
   requirePermission(PERMISSIONS.manage_tenants),

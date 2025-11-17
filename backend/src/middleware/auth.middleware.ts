@@ -34,12 +34,19 @@ export const authenticate = async (req: TenantRequest, res: Response, next: Next
         email: true,
         role: true,
         isActive: true,
+        emailVerified: true, // Include email verification status
       },
     });
 
     if (!user || !user.isActive) {
       return next(new AppError('User not found or inactive', 401));
     }
+
+    // Optional: Check email verification (can be enabled for stricter access)
+    // Uncomment below to require email verification for all authenticated routes
+    // if (!user.emailVerified) {
+    //   return next(new AppError('Email not verified. Please verify your email to continue.', 403));
+    // }
 
     // Add user info to request
     req.userId = user.id;

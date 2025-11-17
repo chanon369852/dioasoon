@@ -46,7 +46,11 @@ const swaggerDefinition: SwaggerDefinition = {
 
 const options = {
   definition: swaggerDefinition,
-  apis: ['./src/routes/*.ts', './src/controllers/*.ts'],
+  apis: [
+    './src/routes/*.ts',
+    './src/controllers/*.ts',
+    './dist/routes/*.js', // For compiled files
+  ],
 };
 
 export const swaggerSpec = swaggerJsdoc(options);

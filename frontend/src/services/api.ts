@@ -29,6 +29,19 @@ export const login = async (email: string, password: string, tenantId: string): 
   const data = response.data;
   localStorage.setItem('token', data.token);
   localStorage.setItem('tenantId', tenantId);
+  const role = data.user?.role || 'user';
+  localStorage.setItem('userRole', role);
+  if (data.user?.id) {
+    const checklistKey = `checklist:${data.user.id}`;
+    localStorage.setItem('currentChecklistKey', checklistKey);
+    localStorage.setItem('currentUserId', data.user.id);
+    const savedStatus = localStorage.getItem(checklistKey);
+    localStorage.setItem('hasCompletedChecklist', savedStatus === 'true' ? 'true' : 'false');
+  } else {
+    localStorage.removeItem('currentChecklistKey');
+    localStorage.removeItem('currentUserId');
+    localStorage.setItem('hasCompletedChecklist', 'false');
+  }
   return data;
 };
 
@@ -37,6 +50,15 @@ export const register = async (email: string, password: string, firstName: strin
   const data = response.data;
   localStorage.setItem('token', data.token);
   localStorage.setItem('tenantId', tenantId);
+  const roleToStore = data.user?.role || role || 'user';
+  localStorage.setItem('userRole', roleToStore);
+  if (data.user?.id) {
+    const checklistKey = `checklist:${data.user.id}`;
+    localStorage.setItem('currentChecklistKey', checklistKey);
+    localStorage.setItem('currentUserId', data.user.id);
+    localStorage.setItem(checklistKey, 'false');
+  }
+  localStorage.setItem('hasCompletedChecklist', 'false');
   return data;
 };
 
