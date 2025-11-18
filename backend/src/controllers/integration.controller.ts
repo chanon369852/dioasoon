@@ -35,6 +35,36 @@ export const getIntegrations = async (req: TenantRequest, res: Response) => {
   }
 };
 
+export const getIntegrationNotifications = async (req: TenantRequest, res: Response) => {
+  try {
+    const { status } = req.query;
+
+    const notifications = await prisma.integrationNotification.findMany({
+      where: {
+        tenantId: req.tenantId!,
+        ...(status ? { status: status as string } : {}),
+      },
+      include: {
+        integration: {
+          select: {
+            id: true,
+            name: true,
+            provider: true,
+            lastSyncAt: true,
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+
+    res.json({ notifications });
+  } catch (error) {
+    console.error('Get integration notifications error:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
 export const getIntegrationById = async (req: TenantRequest, res: Response) => {
   try {
     const { id } = req.params;

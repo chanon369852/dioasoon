@@ -1,11 +1,13 @@
 import React from 'react'
 import { Bell } from 'lucide-react'
 import { cn } from '../../lib/utils'
+import { useCurrentUser } from '../../hooks/useCurrentUser'
 
 interface MenuItem {
   label: string
   icon: React.ReactNode
   active?: boolean
+  onClick?: () => void
 }
 
 interface DashboardShellProps {
@@ -25,6 +27,10 @@ const DashboardShell: React.FC<DashboardShellProps> = ({
   actions,
   children,
 }) => {
+  const { user, loading } = useCurrentUser()
+  const displayName = user?.firstName || user?.email || 'Guest'
+  const displayEmail = user?.email || '—'
+
   return (
     <div className="min-h-screen bg-[#fdf6f0] flex">
       <aside className="hidden xl:flex flex-col w-72 bg-gradient-to-b from-[#0f0f0f] to-[#1c1c1c] text-white p-6 space-y-8">
@@ -35,8 +41,12 @@ const DashboardShell: React.FC<DashboardShellProps> = ({
         <div className="bg-white/5 rounded-2xl p-4 space-y-2 shadow-inner">
           <p className="text-xs text-gray-400 uppercase tracking-widest">Profile</p>
           <div>
-            <p className="font-semibold">Kiatichai Phayukarn</p>
-            <p className="text-sm text-gray-400">oun2kq@gmail.com</p>
+            <p className="font-semibold">
+              {loading ? 'กำลังโหลด...' : displayName}
+            </p>
+            <p className="text-sm text-gray-400">
+              {loading ? 'กรุณารอสักครู่' : displayEmail}
+            </p>
           </div>
         </div>
         <nav className="space-y-2 flex-1">
@@ -47,6 +57,7 @@ const DashboardShell: React.FC<DashboardShellProps> = ({
                 'w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left text-sm font-semibold',
                 item.active ? 'bg-white text-gray-900 shadow-lg' : 'text-gray-300 hover:bg-white/10'
               )}
+              onClick={item.onClick}
             >
               <span className="text-lg">{item.icon}</span>
               {item.label}

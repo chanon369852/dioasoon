@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
-import { getMockMetrics, getMockCampaigns, generateMockData } from '../services/api';
-import { Metric, Campaign } from '../types/api';
+import { getDashboardMetrics, getCampaigns } from '../services/api';
+import { DashboardMetricPoint, Campaign } from '../types/api';
 
 export const useMetrics = (filters?: {
   startDate?: string;
   endDate?: string;
   platform?: string;
 }) => {
-  const [metrics, setMetrics] = useState<Metric[]>([]);
+  const [metrics, setMetrics] = useState<DashboardMetricPoint[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -15,8 +15,8 @@ export const useMetrics = (filters?: {
     setLoading(true);
     setError(null);
     try {
-      const response = await getMockMetrics(filters);
-      setMetrics(response.metrics);
+      const response = await getDashboardMetrics('30d');
+      setMetrics(response);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to fetch metrics');
     } finally {
@@ -40,7 +40,7 @@ export const useCampaigns = (platform?: string) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await getMockCampaigns(platform);
+      const response = await getCampaigns({ platform });
       setCampaigns(response.campaigns);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to fetch campaigns');
@@ -54,25 +54,4 @@ export const useCampaigns = (platform?: string) => {
   }, [platform]);
 
   return { campaigns, loading, error, refetch: fetchCampaigns };
-};
-
-export const useMockData = () => {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const generateData = async (providers: string[] = ['ga4', 'facebook'], lookbackDays: number = 30) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await generateMockData(providers, lookbackDays);
-      return response;
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to generate mock data');
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return { generateData, loading, error };
 };

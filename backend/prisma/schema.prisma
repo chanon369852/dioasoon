@@ -2,6 +2,65 @@ generator client {
   provider = "prisma-client-js"
 }
 
+model Lead {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  name       String   @db.VarChar(255)
+  company    String?  @db.VarChar(255)
+  source     String?  @db.VarChar(100)
+  status     String   @db.VarChar(50)
+  stage      String   @db.VarChar(50)
+  gender     String?  @db.VarChar(20)
+  income     Decimal? @db.Decimal(15, 2)
+  estimatedValue Decimal? @map("estimated_value") @db.Decimal(15, 2)
+  email      String?  @db.VarChar(255)
+  phone      String?  @db.VarChar(50)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([status])
+  @@map("leads")
+}
+
+model SeoMetric {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  metricType String   @db.VarChar(50)
+  label      String   @db.VarChar(255)
+  numericValue Decimal? @map("numeric_value") @db.Decimal(15, 4)
+  volume     Int?
+  sessions   Int?
+  share      Decimal? @db.Decimal(10, 4)
+  trend      String?  @db.VarChar(20)
+  metadata   Json     @default("{}")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([metricType])
+  @@map("seo_metrics")
+}
+
+model TenantKpi {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  section      String   @db.VarChar(50)
+  metric       String   @db.VarChar(255)
+  condition    String?  @db.VarChar(10)
+  threshold    Decimal? @db.Decimal(15, 4)
+  thresholdText String? @map("threshold_text") @db.VarChar(255)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([section])
+  @@map("tenant_kpis")
+}
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -38,6 +97,10 @@ model Tenant {
   users              User[]
   webhookEvents      WebhookEvent[]
   activityLogs       ActivityLog[]
+  leads              Lead[]
+  seoMetrics         SeoMetric[]
+  tenantKpis         TenantKpi[]
+  integrationNotifications IntegrationNotification[]
 
   @@map("tenants")
 }
@@ -108,6 +171,7 @@ model Integration {
   tenant               Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   oauthStates          OAuthState[]
   syncHistories        SyncHistory[]
+  integrationNotifications IntegrationNotification[]
 
   @@index([tenantId])
   @@index([type])
@@ -333,6 +397,30 @@ model SyncHistory {
   @@index([platform])
   @@index([syncedAt(sort: Desc)])
   @@map("sync_histories")
+}
+
+model IntegrationNotification {
+  id             String       @id @default(uuid()) @db.Uuid
+  tenantId       String       @map("tenant_id") @db.Uuid
+  integrationId  String?      @map("integration_id") @db.Uuid
+  platform       String       @db.VarChar(50)
+  severity       String       @default("warning") @db.VarChar(20)
+  status         String       @default("open") @db.VarChar(20)
+  title          String       @db.VarChar(255)
+  reason         String?      @db.VarChar(500)
+  actionUrl      String?      @map("action_url") @db.VarChar(500)
+  metadata       Json         @default("{}")
+  resolvedAt     DateTime?    @map("resolved_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  integration    Integration? @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  tenant         Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([integrationId])
+  @@index([platform])
+  @@index([status])
+  @@map("integration_notifications")
 }
 
 model WebhookEvent {

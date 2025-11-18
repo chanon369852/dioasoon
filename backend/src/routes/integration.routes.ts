@@ -13,6 +13,7 @@ const router = Router();
 router.use(authenticate);
 
 router.get('/', asyncHandler(integrationController.getIntegrations));
+router.get('/notifications', asyncHandler(integrationController.getIntegrationNotifications));
 router.get('/:id', asyncHandler(integrationController.getIntegrationById));
 
 router.post(

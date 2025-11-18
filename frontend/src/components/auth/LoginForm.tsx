@@ -1,28 +1,69 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '../ui/button';
-import { Alert, AlertDescription } from '../ui/alert';
-import { 
-  User,
-  Lock, 
-  Eye, 
-  EyeOff,
-  LogIn,
-  AlertCircle
-} from 'lucide-react';
+import { User, Lock, Eye, EyeOff, LogIn, AlertCircle } from 'lucide-react';
 import { login } from '../../services/api';
 
 interface LoginFormProps {
   onForgotPassword?: () => void;
   onRegister?: () => void;
+  onLoginSuccess?: () => void;
 }
 
-export const LoginForm: React.FC<LoginFormProps> = ({ onForgotPassword, onRegister }) => {
+export const LoginForm: React.FC<LoginFormProps> = ({ onForgotPassword, onRegister, onLoginSuccess }) => {
   const [formData, setFormData] = useState({ email: '', password: '', tenantId: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const navigate = useNavigate();
+
+  const slides = useMemo(
+    () => [
+      {
+        src: '/assets/login-slide-1.jpg',
+        alt: 'Unified realtime dashboard',
+      },
+      {
+        src: '/assets/login-slide-2.jpg',
+        alt: 'Campaign orchestration view',
+      },
+      {
+        src: '/assets/login-slide-3.jpg',
+        alt: 'Trend analytics overview',
+      },
+    ],
+    []
+  );
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % slides.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [slides.length]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const handleForgotPasswordClick = () => {
+    if (onForgotPassword) {
+      onForgotPassword();
+    } else {
+      navigate('/forgot-password');
+    }
+  };
+
+  const handleRegisterClick = () => {
+    if (onRegister) {
+      onRegister();
+    } else {
+      navigate('/register');
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,10 +71,15 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onForgotPassword, onRegist
     setError('');
 
     try {
-      await login(formData.email, formData.password, formData.tenantId);
-      navigate('/dashboard');
+      await login(formData.email, formData.password);
+      onLoginSuccess?.();
+      navigate('/checklist');
     } catch (err: any) {
-      setError(err.response?.data?.message || 'เข้าสู่ระบบไม่สำเร็จ');
+      setError(err.response?.data?.message || 'Unable to complete the sign-in request.');
+      setToast({
+        message: err.response?.data?.message || 'Unable to complete the sign-in request.',
+        type: 'error',
+      });
     } finally {
       setLoading(false);
     }
@@ -44,112 +90,181 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onForgotPassword, onRegist
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#e5e5ea]">
-      <div className="relative w-full max-w-5xl px-4">
-        {/* Big soft shadow under the whole card */}
-        <div className="pointer-events-none absolute inset-x-10 -bottom-10 h-10 rounded-full bg-black/30 blur-2xl" />
-
-        {/* Main popup card */}
-        <div className="relative flex rounded-[32px] overflow-hidden shadow-[0_28px_60px_rgba(0,0,0,0.6)]">
-          {/* Left side - dark login area */}
-          <div className="w-1/2 bg-gradient-to-b from-[#161616] via-[#111111] to-[#050505] px-14 py-12 flex flex-col justify-center">
-            <div className="mb-10">
-              <h1 className="text-4xl font-bold text-white mb-2">Sign In</h1>
-              <p className="text-sm text-gray-200">
-                Login/Sign In screens for a Gym Management
-              </p>
+    <div className="relative min-h-screen overflow-hidden bg-[#050505] text-white">
+      {toast && (
+        <div className="pointer-events-none fixed inset-0 z-50 flex items-start justify-end px-6 pt-6">
+          <div
+            className={`pointer-events-auto inline-flex min-w-[280px] max-w-sm items-start gap-3 rounded-2xl border px-5 py-4 shadow-[0_25px_60px_rgba(0,0,0,0.45)] backdrop-blur transition duration-200 ${
+              toast.type === 'error'
+                ? 'border-red-500/40 bg-red-500/15 text-red-100'
+                : 'border-emerald-400/40 bg-emerald-500/10 text-emerald-50'
+            }`}
+          >
+            <AlertCircle className="h-5 w-5" />
+            <div>
+              <p className="text-sm font-semibold tracking-wide uppercase">Notification</p>
+              <p className="text-sm text-white/90">{toast.message}</p>
             </div>
+          </div>
+        </div>
+      )}
+      <div
+        className="absolute inset-0 opacity-100"
+        style={{
+          backgroundImage: 'url(/assets/glitter-login-bg.jpg)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat'
+        }}
+      />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(249,115,22,0.25),_transparent_55%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(15,15,15,0.65),rgba(5,5,5,0.55))]" />
+      <div className="absolute inset-0 opacity-20">
+        <div className="h-full w-full bg-[linear-gradient(90deg,rgba(255,255,255,0.06)_1px,transparent_1px)] bg-[length:80px_80px]" />
+        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[length:80px_80px]" />
+      </div>
+      <div className="absolute -right-16 top-10 h-72 w-72 rounded-full bg-orange-500/25 blur-[120px]" />
+      <div className="absolute -left-20 bottom-0 h-60 w-60 rounded-full bg-orange-300/15 blur-[110px]" />
 
-            {error && (
-              <div className="mb-4">
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
+      <div className="relative z-10 flex min-h-screen items-center px-4 py-10">
+        <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="group relative overflow-hidden rounded-[32px] border border-white/10 bg-gradient-to-b from-[#131313]/95 via-[#0b0b0b]/85 to-[#050505]/90 p-10 shadow-[0_40px_120px_rgba(0,0,0,0.65)]">
+            <div className="absolute inset-0 opacity-20 transition duration-700 group-hover:opacity-40">
+              <div className="absolute -right-12 top-8 h-36 w-36 rounded-full border border-orange-500/60 blur-[1px]" />
+              <div className="absolute left-0 bottom-10 h-52 w-52 rounded-full bg-gradient-to-br from-orange-400/40 to-transparent blur-[90px]" />
+            </div>
+            <div className="relative space-y-8">
+              <div className="flex items-center gap-4">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 via-orange-400 to-yellow-300 text-2xl font-black tracking-tight text-black shadow-[0_0_40px_rgba(249,115,22,0.55)]">
+                  RGA
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-[0.55em] text-orange-200">Rise Group Asia</p>
+                  <p className="text-2xl font-bold text-white">Intelligence Operations Suite</p>
+                </div>
               </div>
-            )}
+              <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-black/40 shadow-inner">
+                <div className="relative h-72 w-full">
+                  {slides.map((slide, index) => (
+                    <img
+                      key={slide.src}
+                      src={slide.src}
+                      alt={slide.alt}
+                      className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+                        index === activeSlide ? 'opacity-100' : 'opacity-0'
+                      }`}
+                      loading="lazy"
+                    />
+                  ))}
+                </div>
+                <div className="flex items-center justify-center gap-2 p-4">
+                  {slides.map((_, index) => (
+                    <span
+                      key={index}
+                      className={`h-2 w-10 rounded-full transition ${
+                        index === activeSlide ? 'bg-orange-400' : 'bg-white/20'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-200 mb-2">
-                  Username
-                </label>
-                <input
-                  type="text"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-3 bg-white text-gray-900 border border-transparent rounded-xl shadow-[0_4px_0_rgba(0,0,0,0.35)] focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 placeholder-gray-400"
-                  placeholder="Enter your username"
-                  required
-                />
+          <div className="relative rounded-[32px] border border-white/5 bg-[#050505]/85 p-10 backdrop-blur-2xl shadow-[0_35px_80px_rgba(0,0,0,0.7)]">
+            <div className="absolute inset-0 rounded-[32px] bg-gradient-to-br from-orange-500/10 via-transparent to-transparent opacity-70 blur-3xl" />
+            <div className="relative">
+              <div className="mb-8 space-y-2">
+                <p className="text-xs uppercase tracking-[0.5em] text-orange-300">Secure Access</p>
+                <h2 className="text-3xl font-semibold text-white">Sign in to your RGA account</h2>
+                <p className="text-sm text-gray-400">Use the corporate credentials issued by Rise Group Asia to access the control center.</p>
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-200 mb-2">
-                  Password
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="w-full px-4 py-3 bg-white text-gray-900 border border-transparent rounded-xl shadow-[0_4px_0_rgba(0,0,0,0.35)] focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 placeholder-gray-400"
-                    placeholder="Enter your password"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  >
-                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-300" htmlFor="email">
+                    Corporate email
+                  </label>
+                  <div className="relative">
+                    <User className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-orange-300" />
+                    <input
+                      id="email"
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      autoComplete="username"
+                      className="w-full rounded-2xl border border-white/10 bg-white/5 px-12 py-3 text-white placeholder-gray-400 shadow-[0_10px_40px_rgba(0,0,0,0.45)] focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/70"
+                      placeholder="firstname.lastname@risegroup.asia"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-300" htmlFor="password">
+                    Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-orange-300" />
+                    <input
+                      id="password"
+                      type={showPassword ? 'text' : 'password'}
+                      value={formData.password}
+                      onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                      autoComplete="current-password"
+                      className="w-full rounded-2xl border border-white/10 bg-white/5 px-12 py-3 text-white placeholder-gray-400 shadow-[0_10px_40px_rgba(0,0,0,0.45)] focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/70"
+                      placeholder="Enter your password"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+                    >
+                      {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between text-sm text-gray-400">
+                  <label className="flex items-center gap-2">
+                    <input
+                      id="remember-me"
+                      name="remember-me"
+                      type="checkbox"
+                      className="h-4 w-4 rounded border-white/30 bg-transparent text-orange-500 focus:ring-orange-500"
+                    />
+                    <span>Remember this device</span>
+                  </label>
+                  <button type="button" onClick={handleForgotPasswordClick} className="text-orange-300 hover:text-white">
+                    Forgot password?
                   </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => navigate('/forgot-password')}
-                  className="mt-2 text-xs text-[#4C7DFF] hover:underline"
-                >
-                  Forgot Password ?
-                </button>
-              </div>
 
-              <div className="flex items-center">
-                <input
-                  id="remember-me"
-                  name="remember-me"
-                  type="checkbox"
-                  className="h-4 w-4 rounded border-gray-500 bg-transparent text-orange-500 focus:ring-orange-500"
-                />
-                <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-200">
-                  Remember me
-                </label>
-              </div>
-
-              <div className="pt-4 flex justify-center">
                 <button
                   type="submit"
                   disabled={loading}
-                  className="min-w-[180px] px-10 py-3 bg-[#D85A06] text-white text-lg rounded-[999px] shadow-[0_10px_0_rgba(0,0,0,0.45)] hover:shadow-[0_14px_0_rgba(0,0,0,0.45)] hover:-translate-y-0.5 active:translate-y-0 active:shadow-[0_6px_0_rgba(0,0,0,0.45)] transition-all duration-150 flex items-center justify-center"
+                  className="w-full rounded-2xl bg-gradient-to-r from-orange-500 via-orange-400 to-yellow-300 px-6 py-3 text-lg font-semibold text-black shadow-[0_20px_45px_rgba(249,115,22,0.45)] transition duration-200 hover:shadow-[0_25px_55px_rgba(249,115,22,0.55)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-400 focus:ring-offset-[#050505] disabled:cursor-not-allowed"
                 >
                   {loading ? (
-                    <div className="flex items-center justify-center space-x-2">
-                      <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent" />
-                      <span>Signing in...</span>
+                    <div className="flex items-center justify-center gap-2 text-sm font-semibold">
+                      <div className="h-5 w-5 animate-spin rounded-full border-2 border-black/40 border-t-black" />
+                      <span>Verifying credentials...</span>
                     </div>
                   ) : (
-                    'Sign In'
+                    <span className="flex items-center justify-center gap-2">
+                      <LogIn className="h-5 w-5" />
+                      Sign in
+                    </span>
                   )}
                 </button>
-              </div>
-            </form>
-          </div>
+              </form>
 
-          {/* Right side - orange preview area */}
-          <div className="w-1/2 bg-[#f97316] flex items-center justify-center px-10">
-            <div className="bg-[#050816] rounded-2xl shadow-[0_18px_40px_rgba(0,0,0,0.7)] px-6 py-4 min-w-[260px]">
-              <div className="h-40 flex items-center justify-center">
-                <span className="text-white/80 text-sm">Dashboard Preview</span>
+              <div className="mt-8 text-center text-sm text-gray-400">
+                Need access for your team?{' '}
+                <button type="button" onClick={handleRegisterClick} className="text-orange-300 hover:text-white">
+                  Request onboarding
+                </button>
               </div>
             </div>
           </div>

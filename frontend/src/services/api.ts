@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Metric, Campaign, Integration, AuthResponse, WebhookEvent, OAuthStatus, SyncHistory } from '../types/api';
+import { Metric, Campaign, Integration, AuthResponse, WebhookEvent, OAuthStatus, SyncHistory, CurrentUser, CampaignListResponse, DashboardMetricPoint, IntegrationNotification } from '../types/api';
 
 const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:3001/api/v1';
 
@@ -24,11 +24,16 @@ api.interceptors.request.use((config: any) => {
 });
 
 // Auth
-export const login = async (email: string, password: string, tenantId: string): Promise<AuthResponse> => {
-  const response = await api.post('/auth/login', { email, password, tenantId });
+export const login = async (email: string, password: string): Promise<AuthResponse> => {
+  const response = await api.post('/auth/login', { email, password });
   const data = response.data;
   localStorage.setItem('token', data.token);
-  localStorage.setItem('tenantId', tenantId);
+  const tenantId = data.user?.tenantId;
+  if (tenantId) {
+    localStorage.setItem('tenantId', tenantId);
+  } else {
+    localStorage.removeItem('tenantId');
+  }
   const role = data.user?.role || 'user';
   localStorage.setItem('userRole', role);
   if (data.user?.id) {
@@ -72,10 +77,22 @@ export const resetPassword = async (token: string, newPassword: string): Promise
   return response.data;
 };
 
+export const getCurrentUser = async (): Promise<CurrentUser> => {
+  const response = await api.get('/auth/me');
+  return response.data.user;
+};
+
 // Integrations
 export const getIntegrations = async (): Promise<Integration[]> => {
   const response = await api.get('/integrations');
   return response.data.integrations;
+};
+
+export const getIntegrationNotifications = async (status?: 'open' | 'resolved'): Promise<IntegrationNotification[]> => {
+  const response = await api.get('/integrations/notifications', {
+    params: status ? { status } : undefined,
+  });
+  return response.data.notifications;
 };
 
 export const getIntegration = async (id: string): Promise<Integration> => {
@@ -183,24 +200,25 @@ export const getAllData = async (dateFrom?: string, dateTo?: string): Promise<an
   return response.data.data;
 };
 
-// Mock Data
-export const generateMockData = async (providers: string[] = ['ga4', 'facebook'], lookbackDays: number = 30) => {
-  const response = await api.post('/mock/generate', { providers, lookbackDays });
+// Real metrics/campaign data
+export const getDashboardMetrics = async (period: '24h' | '7d' | '30d' | '90d' = '7d'): Promise<DashboardMetricPoint[]> => {
+  const response = await api.get('/metrics/dashboard', { params: { period } });
+  return response.data.data;
+};
+
+export const getCampaigns = async (params?: { platform?: string; status?: string; page?: number; limit?: number }): Promise<CampaignListResponse> => {
+  const response = await api.get('/campaigns', { params });
   return response.data;
 };
 
-export const getMockMetrics = async (filters?: {
-  startDate?: string;
-  endDate?: string;
-  platform?: string;
-}): Promise<{ metrics: Metric[] }> => {
-  const response = await api.get('/mock/metrics', { params: filters });
-  return response.data;
+export const getCampaignPerformance = async (campaignId: string) => {
+  const response = await api.get(`/campaigns/${campaignId}/performance`);
+  return response.data.performance;
 };
 
-export const getMockCampaigns = async (platform?: string): Promise<{ campaigns: Campaign[] }> => {
-  const response = await api.get('/mock/campaigns', { params: { platform } });
-  return response.data;
+export const getCampaignMetrics = async (campaignId: string, range?: { startDate?: string; endDate?: string }): Promise<Metric[]> => {
+  const response = await api.get(`/campaigns/${campaignId}/metrics`, { params: range });
+  return response.data.metrics;
 };
 
 // Webhook Events

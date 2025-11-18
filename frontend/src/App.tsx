@@ -10,6 +10,7 @@ import SyncHistory from './components/SyncHistory';
 import { TermsOfService } from './components/legal/TermsOfService';
 import { PrivacyPolicy } from './components/legal/PrivacyPolicy';
 import { Dashboard } from './components/Dashboard';
+import Checklist from './components/Checklist';
 
 const App: React.FC = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -50,6 +51,7 @@ const App: React.FC = () => {
           <LoginForm 
             onForgotPassword={() => window.location.href = '/forgot-password'}
             onRegister={() => window.location.href = '/register'}
+            onLoginSuccess={() => setIsAuthenticated(true)}
           />
         } />
         <Route path="/register" element={
@@ -69,6 +71,9 @@ const App: React.FC = () => {
         <Route path="/privacy" element={<PrivacyPolicy />} />
         
         {/* Protected Routes */}
+        <Route path="/checklist" element={
+          isAuthenticated ? <Checklist /> : <Navigate to="/login" replace />
+        } />
         <Route path="/dashboard" element={
           isAuthenticated ? <Dashboard /> : <Navigate to="/login" replace />
         } />

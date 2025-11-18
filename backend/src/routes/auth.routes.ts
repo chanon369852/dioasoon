@@ -137,7 +137,6 @@ router.post(
   "/login",
   body('email').isEmail(),
   body('password').isString().isLength({ min: 8 }),
-  body('tenantId').isString().notEmpty(),
   validate,
   asyncHandler(login)
 );

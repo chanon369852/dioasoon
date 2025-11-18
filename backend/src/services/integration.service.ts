@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from '../utils/prisma';
 import { facebookService } from './facebook.service';
 import { googleAdsService } from './googleads.service';
@@ -79,6 +80,95 @@ class IntegrationService {
     return integrations.map(integration => integration.provider);
   }
 
+  private getPlatformDisplayName(platform: string): string {
+    const map: Record<string, string> = {
+      facebook: 'Facebook',
+      googleads: 'Google Ads',
+      line: 'LINE OA',
+      tiktok: 'TikTok',
+      shopee: 'Shopee'
+    };
+    return map[platform] || platform;
+  }
+
+  private getPlatformActionUrl(platform: string): string {
+    return `/integrations?provider=${platform}`;
+  }
+
+  private async createIntegrationNotification(params: {
+    tenantId: string;
+    integrationId?: string;
+    platform: string;
+    title: string;
+    reason?: string;
+    actionUrl?: string;
+    severity?: 'info' | 'warning' | 'critical';
+    metadata?: Record<string, any>;
+  }): Promise<void> {
+    const { tenantId, integrationId, platform, title, reason, actionUrl, severity = 'warning', metadata } = params;
+
+    try {
+      const existing = await prisma.integrationNotification.findFirst({
+        where: {
+          tenantId,
+          platform,
+          status: 'open'
+        },
+        orderBy: { createdAt: 'desc' }
+      });
+
+      if (existing) {
+        await prisma.integrationNotification.update({
+          where: { id: existing.id },
+          data: {
+            title,
+            reason,
+            actionUrl,
+            severity,
+            metadata,
+            updatedAt: new Date()
+          }
+        });
+        return;
+      }
+
+      await prisma.integrationNotification.create({
+        data: {
+          tenantId,
+          integrationId,
+          platform,
+          title,
+          reason,
+          actionUrl,
+          severity,
+          metadata,
+          status: 'open'
+        }
+      });
+    } catch (error) {
+      console.error('Failed to create integration notification:', error);
+    }
+  }
+
+  private async resolveIntegrationNotifications(tenantId: string, integrationId: string, platform: string): Promise<void> {
+    try {
+      await prisma.integrationNotification.updateMany({
+        where: {
+          tenantId,
+          platform,
+          integrationId,
+          status: 'open'
+        },
+        data: {
+          status: 'resolved',
+          resolvedAt: new Date()
+        }
+      });
+    } catch (error) {
+      console.error('Failed to resolve integration notifications:', error);
+    }
+  }
+
   async validatePlatformCredentials(platform: string, credentials: any): Promise<boolean> {
     try {
       const service = this.platforms[platform as keyof typeof this.platforms];
@@ -115,6 +205,19 @@ class IntegrationService {
   }
 
   async syncPlatform(tenantId: string, platform: string, dateRange?: { start: string; end: string }): Promise<SyncResult> {
+    const integration = await prisma.integration.findFirst({
+      where: { tenantId, provider: platform }
+    });
+
+    if (!integration) {
+      return {
+        platform,
+        success: false,
+        error: `Integration for platform ${platform} is not configured`,
+        timestamp: new Date()
+      };
+    }
+
     try {
       const service = this.platforms[platform as keyof typeof this.platforms];
       if (!service) {
@@ -166,8 +269,18 @@ class IntegrationService {
           throw new Error(`Unknown platform: ${platform}`);
       }
 
-      // Store sync history
-      await this.storeSyncHistory(tenantId, platform, data);
+      await this.persistPlatformData(tenantId, integration.id, platform, data);
+
+      await prisma.integration.update({
+        where: { id: integration.id },
+        data: {
+          lastSyncAt: new Date(),
+          status: 'active'
+        }
+      });
+
+      await this.storeSyncHistory(tenantId, platform, data, 'success', undefined, integration.id);
+      await this.resolveIntegrationNotifications(tenantId, integration.id, platform);
 
       return {
         platform,
@@ -177,10 +290,30 @@ class IntegrationService {
       };
     } catch (error) {
       console.error(`Sync failed for ${platform}:`, error);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+
+      await prisma.integration.update({
+        where: { id: integration.id },
+        data: { status: 'error' }
+      });
+
+      await this.storeSyncHistory(tenantId, platform, null, 'error', errorMessage, integration.id);
+      await this.createIntegrationNotification({
+        tenantId,
+        integrationId: integration.id,
+        platform,
+        title: `${this.getPlatformDisplayName(platform)} sync failed`,
+        reason: errorMessage,
+        actionUrl: this.getPlatformActionUrl(platform),
+        metadata: {
+          dateRange,
+        }
+      });
+
       return {
         platform,
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: errorMessage,
         timestamp: new Date()
       };
     }
@@ -330,20 +463,289 @@ class IntegrationService {
     }
   }
 
-  private async storeSyncHistory(tenantId: string, platform: string, data: any): Promise<void> {
+  private async storeSyncHistory(
+    tenantId: string,
+    platform: string,
+    data: any,
+    status: 'success' | 'error',
+    error?: string,
+    integrationId?: string
+  ): Promise<void> {
     try {
       await prisma.syncHistory.create({
         data: {
           tenantId,
+          integrationId,
           platform,
-          status: 'success',
-          data: JSON.stringify(data),
+          status,
+          data: data ?? undefined,
+          error,
           syncedAt: new Date()
         }
       });
-    } catch (error) {
-      console.error('Failed to store sync history:', error);
+    } catch (err) {
+      console.error('Failed to store sync history:', err);
     }
+  }
+
+  private async persistPlatformData(
+    tenantId: string,
+    integrationId: string,
+    platform: string,
+    data: any,
+  ): Promise<void> {
+    try {
+      switch (platform) {
+        case 'facebook':
+        case 'googleads':
+        case 'tiktok':
+          await this.persistAdPlatformData(tenantId, integrationId, platform, data);
+          break;
+        case 'line':
+          await this.persistLineData(tenantId, data);
+          break;
+        case 'shopee':
+          await this.persistShopeeData(tenantId, data);
+          break;
+        default:
+          break;
+      }
+    } catch (error) {
+      console.error(`Failed to persist data for ${platform}:`, error);
+    }
+  }
+
+  private async persistAdPlatformData(
+    tenantId: string,
+    integrationId: string,
+    platform: string,
+    data: { campaigns?: any[]; insights?: any[] }
+  ): Promise<void> {
+    const campaigns = data?.campaigns ?? [];
+    const insights = data?.insights ?? [];
+    const campaignIdMap = new Map<string, string>();
+
+    for (const raw of campaigns) {
+      const source = raw?.campaign ?? raw;
+      if (!source) continue;
+      const externalId = String(source.id ?? source.campaign_id ?? source.externalId ?? '');
+      if (!externalId) continue;
+
+      const result = await prisma.campaign.upsert({
+        where: {
+          tenantId_platform_externalId: {
+            tenantId,
+            platform,
+            externalId,
+          },
+        },
+        update: {
+          name: source.name ?? source.campaign_name ?? 'Unnamed campaign',
+          status: (source.status ?? source.campaign_status ?? 'active').toString().toLowerCase(),
+          objective: source.objective ?? source.objective_type ?? null,
+          budget: this.toDecimal(source.daily_budget ?? source.budget ?? raw?.metrics?.costMicros ? Number(raw.metrics.costMicros) / 1_000_000 : undefined),
+          budgetType: source.budgetType ?? source.budget_mode ?? null,
+          currency: source.currency ?? 'THB',
+          campaignType: source.advertisingChannelType ?? source.advertising_channel_type ?? null,
+          startDate: source.start_time ? new Date(source.start_time) : source.startDate ? new Date(source.startDate) : null,
+          endDate: source.end_time ? new Date(source.end_time) : source.endDate ? new Date(source.endDate) : null,
+        },
+        create: {
+          tenantId,
+          integrationId,
+          externalId,
+          name: source.name ?? source.campaign_name ?? 'Unnamed campaign',
+          platform,
+          status: (source.status ?? source.campaign_status ?? 'active').toString().toLowerCase(),
+          objective: source.objective ?? source.objective_type ?? null,
+          budget: this.toDecimal(source.daily_budget ?? source.budget ?? raw?.metrics?.costMicros ? Number(raw.metrics.costMicros) / 1_000_000 : undefined),
+          budgetType: source.budgetType ?? source.budget_mode ?? null,
+          currency: source.currency ?? 'THB',
+          campaignType: source.advertisingChannelType ?? source.advertising_channel_type ?? null,
+          startDate: source.start_time ? new Date(source.start_time) : source.startDate ? new Date(source.startDate) : null,
+          endDate: source.end_time ? new Date(source.end_time) : source.endDate ? new Date(source.endDate) : null,
+        },
+      });
+
+      campaignIdMap.set(externalId, result.id);
+    }
+
+    for (const raw of insights) {
+      const campaignExternalId = String(raw.campaign_id ?? raw.id ?? raw.campaignId ?? '');
+      const campaignId = campaignIdMap.get(campaignExternalId) ?? null;
+      const dateStart = raw.date_start ?? raw.date ?? raw.date_start_time ?? raw.stat_time_day;
+      if (!dateStart) continue;
+      const date = new Date(`${dateStart}T00:00:00.000Z`);
+
+      const impressions = Number(raw.impressions ?? raw.metrics?.impressions ?? 0);
+      const clicks = Number(raw.clicks ?? raw.metrics?.clicks ?? 0);
+      const conversions = Number(raw.conversions ?? raw.metrics?.conversions ?? 0);
+      const spend = this.toDecimal(
+        raw.spend ?? raw.metrics?.spend ??
+        (raw.metrics?.costMicros != null ? Number(raw.metrics.costMicros) / 1_000_000 : undefined)
+      );
+      const revenue = this.toDecimal(raw.revenue ?? raw.metrics?.conversionValue ?? raw.metrics?.conversion_value);
+
+      await this.upsertMetric({
+        tenantId,
+        campaignId: campaignId ?? null,
+        date,
+        platform,
+        source: campaignExternalId || platform,
+        orders: undefined,
+        impressions,
+        clicks,
+        conversions,
+        spend,
+        revenue,
+        metadata: raw,
+      });
+    }
+  }
+
+  private async persistLineData(tenantId: string, data: { userStats?: any; messageStats?: any[] }): Promise<void> {
+    const now = new Date();
+    if (data?.userStats) {
+      const date = new Date(now.toISOString().split('T')[0] + 'T00:00:00.000Z');
+      await this.upsertMetric({
+        tenantId,
+        campaignId: null,
+        date,
+        platform: 'line',
+        source: 'line_user_stats',
+        impressions: data.userStats.total ?? 0,
+        clicks: data.userStats.active ?? 0,
+        conversions: data.userStats.blocked ?? 0,
+        metadata: data.userStats,
+      });
+    }
+
+    for (const stat of data?.messageStats ?? []) {
+      const ts = typeof stat.timestamp === 'number' ? stat.timestamp * 1000 : Date.parse(stat.date ?? now.toISOString());
+      const date = new Date(new Date(ts).toISOString().split('T')[0] + 'T00:00:00.000Z');
+      await this.upsertMetric({
+        tenantId,
+        campaignId: null,
+        date,
+        platform: 'line',
+        source: 'line_message_stats',
+        impressions: stat.request ?? 0,
+        clicks: stat.success ?? 0,
+        conversions: stat.target ?? 0,
+        metadata: stat,
+      });
+    }
+  }
+
+  private async persistShopeeData(
+    tenantId: string,
+    data: { orders?: any[]; products?: any[]; shopMetrics?: any }
+  ): Promise<void> {
+    for (const order of data?.orders ?? []) {
+      const date = new Date(Number(order.create_time ?? order.order_time ?? Date.now()) * 1000);
+      const source = `order_${order.order_sn ?? order.id ?? Math.random()}`;
+      const revenue = Number(order.total_amount ?? 0);
+
+      await this.upsertMetric({
+        tenantId,
+        campaignId: null,
+        date,
+        platform: 'shopee',
+        source,
+        orders: 1,
+        revenue: this.toDecimal(revenue),
+        metadata: order,
+      });
+    }
+
+    if (data?.shopMetrics) {
+      const date = new Date(new Date().toISOString().split('T')[0] + 'T00:00:00.000Z');
+      await this.upsertMetric({
+        tenantId,
+        campaignId: null,
+        date,
+        platform: 'shopee',
+        source: 'shopee_shop_metrics',
+        revenue: this.toDecimal(data.shopMetrics.metrics?.totalRevenue ?? 0),
+        orders: data.shopMetrics.metrics?.totalOrders ?? 0,
+        metadata: data.shopMetrics,
+      });
+    }
+  }
+
+  private async upsertMetric(params: {
+    tenantId: string;
+    campaignId: string | null;
+    date: Date;
+    platform: string;
+    source: string;
+    impressions?: number;
+    clicks?: number;
+    conversions?: number;
+    spend?: Prisma.Decimal | null;
+    revenue?: Prisma.Decimal | null;
+    orders?: number;
+    metadata?: any;
+  }): Promise<void> {
+    const {
+      tenantId,
+      campaignId,
+      date,
+      platform,
+      source,
+      impressions = 0,
+      clicks = 0,
+      conversions = 0,
+      spend = null,
+      revenue = null,
+      orders = 0,
+      metadata,
+    } = params;
+
+    const existing = await prisma.metric.findFirst({
+      where: {
+        tenantId,
+        campaignId,
+        date,
+        hour: null,
+        platform,
+        source,
+      },
+      select: { id: true },
+    });
+
+    const payload = {
+      impressions,
+      clicks,
+      conversions,
+      spend,
+      revenue,
+      orders,
+      metadata,
+    };
+
+    if (existing) {
+      await prisma.metric.update({ where: { id: existing.id }, data: payload });
+    } else {
+      await prisma.metric.create({
+        data: {
+          tenantId,
+          campaignId,
+          date,
+          hour: null,
+          platform,
+          source,
+          ...payload,
+        },
+      });
+    }
+  }
+
+  private toDecimal(value?: number | string | null): Prisma.Decimal | null {
+    if (value === undefined || value === null || Number.isNaN(Number(value))) {
+      return null;
+    }
+    return new Prisma.Decimal(value);
   }
 
   private async storeWebhookEvent(tenantId: string, event: any): Promise<void> {

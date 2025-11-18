@@ -16,6 +16,20 @@ export const getCampaigns = async (req: TenantRequest, res: Response) => {
       integration: {
         select: { name: true, type: true },
       },
+      metrics: {
+        orderBy: { date: 'desc' },
+        take: 7,
+        select: {
+          id: true,
+          date: true,
+          impressions: true,
+          clicks: true,
+          conversions: true,
+          spend: true,
+          revenue: true,
+          orders: true,
+        },
+      },
     },
     skip: (Number(page) - 1) * Number(limit),
     take: Number(limit),

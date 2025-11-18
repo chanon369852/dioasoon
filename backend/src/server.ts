@@ -27,7 +27,6 @@ import integrationRoutes from './routes/integration.routes';
 import userRoutes from './routes/user.routes';
 import alertHistoryRoutes from './routes/alertHistory.routes';
 import historyRoutes from './routes/history.routes';
-import mockRoutes from './routes/mock.routes';
 import dataRoutes from './routes/data.routes';
 import webhookRoutes from './routes/webhook.routes';
 
@@ -185,7 +184,6 @@ app.use(`${API_PREFIX}/integrations`, tenantMiddleware, integrationRoutes);
 app.use(`${API_PREFIX}/users`, tenantMiddleware, userRoutes);
 app.use(`${API_PREFIX}/alert-history`, tenantMiddleware, alertHistoryRoutes);
 app.use(`${API_PREFIX}/history`, tenantMiddleware, historyRoutes);
-app.use(`${API_PREFIX}/mock`, tenantMiddleware, mockRoutes);
 app.use(`${API_PREFIX}/data`, tenantMiddleware, dataRoutes);
 app.use(`${API_PREFIX}/webhooks`, webhookRoutes); // Webhooks don't need tenant middleware for public endpoints
 

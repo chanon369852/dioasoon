@@ -105,8 +105,10 @@ export const login = async (req: TenantRequest, res: Response) => {
     });
   } else if (tenantSlug) {
     tenant = await prisma.tenant.findUnique({
-    where: { slug: tenantSlug },
-  });
+      where: { slug: tenantSlug },
+    });
+  } else {
+    tenant = await prisma.tenant.findFirst();
   }
 
   if (!tenant) {

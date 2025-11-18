@@ -25,6 +25,15 @@ export interface Metric {
   };
 }
 
+export interface DashboardMetricPoint {
+  date: string;
+  impressions: number;
+  clicks: number;
+  conversions: number;
+  spend: number;
+  revenue: number;
+}
+
 export interface Campaign {
   id: string;
   tenantId: string;
@@ -60,14 +69,30 @@ export interface Integration {
   updatedAt: string;
 }
 
+export interface TenantInfo {
+  id: string;
+  name: string;
+  slug: string;
+  logoUrl?: string | null;
+  primaryColor?: string | null;
+  secondaryColor?: string | null;
+}
+
+export interface CurrentUser {
+  id: string;
+  email: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  phone?: string | null;
+  avatarUrl?: string | null;
+  role: string;
+  tenantId: string;
+  tenant?: TenantInfo;
+}
+
 export interface AuthResponse {
   token: string;
-  user: {
-    id: string;
-    email: string;
-    tenantId: string;
-    role: string;
-  };
+  user: CurrentUser;
 }
 
 export interface WebhookEvent {
@@ -99,9 +124,33 @@ export interface SyncHistory {
   syncedAt: string;
 }
 
+export interface IntegrationNotification {
+  id: string;
+  tenantId: string;
+  integrationId?: string;
+  platform: string;
+  severity: 'info' | 'warning' | 'critical';
+  status: 'open' | 'resolved';
+  title: string;
+  reason?: string;
+  actionUrl?: string;
+  metadata?: Record<string, any>;
+  resolvedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+  integration?: Pick<Integration, 'id' | 'name' | 'provider' | 'lastSyncAt'>;
+}
+
 export interface OAuthStatus {
   isConnected: boolean;
   lastSync?: string;
   expiresAt?: string;
   canRefresh: boolean;
+}
+
+export interface CampaignListResponse {
+  campaigns: Campaign[];
+  total: number;
+  page: number;
+  limit: number;
 }

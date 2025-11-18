@@ -1,4 +1,5 @@
 import { google } from 'googleapis';
+import { GoogleAdsApi } from 'google-ads-api';
 import { prisma } from '../utils/prisma';
 
 export interface GoogleAdsCredentials {
@@ -47,8 +48,6 @@ export interface GoogleAdsInsight {
 }
 
 export class GoogleAdsService {
-  private oauth2Client: any;
-  private adsClient: any;
 
   async getCredentials(tenantId: string): Promise<GoogleAdsCredentials | null> {
     const integration = await prisma.integration.findFirst({
@@ -64,23 +63,22 @@ export class GoogleAdsService {
     return integration.config as unknown as GoogleAdsCredentials;
   }
 
-  async initializeClient(tenantId: string): Promise<void> {
-    const credentials = await this.getCredentials(tenantId);
-    if (!credentials) throw new Error('Google Ads credentials not found');
+  private formatCustomerId(customerId: string): string {
+    return customerId.replace(/-/g, '');
+  }
 
-    this.oauth2Client = new google.auth.OAuth2(
-      credentials.clientId,
-      credentials.clientSecret,
-      'postmessage' // Used for server-side flows
-    );
-
-    this.oauth2Client.setCredentials({
-      refresh_token: credentials.refreshToken
+  private async getCustomer(credentials: GoogleAdsCredentials) {
+    const client = new GoogleAdsApi({
+      client_id: credentials.clientId,
+      client_secret: credentials.clientSecret,
+      developer_token: credentials.developerToken,
     });
 
-    // Note: Google Ads API client initialization would go here
-    // For now, we'll use mock data
-    this.adsClient = null;
+    return client.Customer({
+      customer_id: this.formatCustomerId(credentials.customerId),
+      login_customer_id: this.formatCustomerId(credentials.customerId),
+      refresh_token: credentials.refreshToken,
+    });
   }
 
   async validateCredentials(credentials: GoogleAdsCredentials): Promise<boolean> {
@@ -108,58 +106,96 @@ export class GoogleAdsService {
     if (!credentials) throw new Error('Google Ads credentials not found');
 
     try {
-      // Mock data for now - replace with actual Google Ads API calls
-      return [
-        {
-          campaign: {
-            id: 'mock-campaign-1',
-            name: 'Mock Google Ads Campaign 1',
-            status: 'ENABLED',
-            advertisingChannelType: 'SEARCH',
-            startDate: '2024-01-01',
-            endDate: '2024-12-31'
-          },
-          metrics: {
-            impressions: 10000,
-            clicks: 100,
-            costMicros: 50000,
-            ctr: 1.0,
-            averageCpc: 500,
-            conversions: 5,
-            conversionValue: 10000
-          }
-        }
-      ];
+      const customer = await this.getCustomer(credentials);
+      const query = `
+        SELECT 
+          campaign.id,
+          campaign.name,
+          campaign.status,
+          campaign.advertising_channel_type,
+          campaign.start_date,
+          campaign.end_date,
+          metrics.impressions,
+          metrics.clicks,
+          metrics.cost_micros,
+          metrics.ctr,
+          metrics.average_cpc,
+          metrics.conversions,
+          metrics.conversion_value
+        FROM campaign
+        WHERE campaign.status != 'REMOVED'
+        LIMIT 200
+      `;
+
+      const rows = await customer.query(query);
+
+      return rows.map((row: any) => ({
+        campaign: {
+          id: row.campaign.id,
+          name: row.campaign.name,
+          status: row.campaign.status,
+          advertisingChannelType: row.campaign.advertising_channel_type,
+          startDate: row.campaign.start_date,
+          endDate: row.campaign.end_date,
+        },
+        metrics: {
+          impressions: Number(row.metrics.impressions || 0),
+          clicks: Number(row.metrics.clicks || 0),
+          costMicros: Number(row.metrics.cost_micros || 0),
+          ctr: Number(row.metrics.ctr || 0),
+          averageCpc: Number(row.metrics.average_cpc || 0),
+          conversions: Number(row.metrics.conversions || 0),
+          conversionValue: Number(row.metrics.conversion_value || 0),
+        },
+      }));
     } catch (error) {
       console.error('Google Ads campaigns fetch failed:', error);
       throw new Error('Failed to fetch Google Ads campaigns');
     }
   }
 
-  async getInsights(tenantId: string, _dateRange?: { start: string; end: string }): Promise<GoogleAdsInsight[]> {
+  async getInsights(tenantId: string, dateRange?: { start: string; end: string }): Promise<GoogleAdsInsight[]> {
     const credentials = await this.getCredentials(tenantId);
     if (!credentials) throw new Error('Google Ads credentials not found');
 
     try {
-      // Mock data for now
-      return [
-        {
-          date: {
-            year: '2024',
-            month: '01',
-            day: '01'
-          },
-          metrics: {
-            impressions: 1000,
-            clicks: 50,
-            costMicros: 25000,
-            ctr: 5.0,
-            averageCpc: 500,
-            conversions: 2,
-            conversionValue: 10000
-          }
-        }
-      ];
+      const customer = await this.getCustomer(credentials);
+      const { start, end } = this.resolveDateRange(dateRange);
+
+      const query = `
+        SELECT 
+          segments.date,
+          metrics.impressions,
+          metrics.clicks,
+          metrics.cost_micros,
+          metrics.ctr,
+          metrics.average_cpc,
+          metrics.conversions,
+          metrics.conversion_value
+        FROM campaign
+        WHERE campaign.status != 'REMOVED'
+          AND segments.date BETWEEN '${start}' AND '${end}'
+        LIMIT 1000
+      `;
+
+      const rows = await customer.query(query);
+
+      return rows.map((row: any) => ({
+        date: {
+          year: row.segments.date.slice(0, 4),
+          month: row.segments.date.slice(5, 7),
+          day: row.segments.date.slice(8, 10),
+        },
+        metrics: {
+          impressions: Number(row.metrics.impressions || 0),
+          clicks: Number(row.metrics.clicks || 0),
+          costMicros: Number(row.metrics.cost_micros || 0),
+          ctr: Number(row.metrics.ctr || 0),
+          averageCpc: Number(row.metrics.average_cpc || 0),
+          conversions: Number(row.metrics.conversions || 0),
+          conversionValue: Number(row.metrics.conversion_value || 0),
+        },
+      }));
     } catch (error) {
       console.error('Google Ads insights fetch failed:', error);
       throw new Error('Failed to fetch Google Ads insights');
@@ -167,20 +203,40 @@ export class GoogleAdsService {
   }
 
   async getCustomers(tenantId: string): Promise<any[]> {
-    await this.initializeClient(tenantId);
-
     try {
-      const customerService = this.adsClient.CustomerService;
-      const accessibleCustomers = await customerService.listAccessibleCustomers();
+      const credentials = await this.getCredentials(tenantId);
+      if (!credentials) throw new Error('Google Ads credentials not found');
 
-      return accessibleCustomers.map((customer: any) => ({
-        customerId: customer.resourceName.split('/')[1],
-        resourceName: customer.resourceName
+      const client = new GoogleAdsApi({
+        client_id: credentials.clientId,
+        client_secret: credentials.clientSecret,
+        developer_token: credentials.developerToken,
+      });
+
+      const resourceNames = await client.listAccessibleCustomers();
+
+      return (resourceNames || []).map((resourceName: string) => ({
+        customerId: resourceName.split('/').pop(),
+        resourceName,
       }));
     } catch (error) {
       console.error('Google Ads customers fetch failed:', error);
       throw new Error('Failed to fetch Google Ads customers');
     }
+  }
+
+  private resolveDateRange(dateRange?: { start: string; end: string }): { start: string; end: string } {
+    if (dateRange?.start && dateRange?.end) {
+      return { start: dateRange.start, end: dateRange.end };
+    }
+
+    const end = new Date();
+    const start = new Date();
+    start.setDate(end.getDate() - 29);
+
+    const format = (date: Date) => date.toISOString().slice(0, 10);
+
+    return { start: format(start), end: format(end) };
   }
 
   // OAuth flow helpers
