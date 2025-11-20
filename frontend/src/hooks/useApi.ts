@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { getDashboardMetrics, getCampaigns } from '../services/api';
 import { DashboardMetricPoint, Campaign } from '../types/api';
+import { mockDashboardMetrics, mockCampaigns } from '../data/mockDashboard';
 
 export const useMetrics = (filters?: {
   startDate?: string;
@@ -11,14 +11,13 @@ export const useMetrics = (filters?: {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchMetrics = async () => {
+  const fetchMetrics = () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await getDashboardMetrics('30d');
-      setMetrics(response);
+      setMetrics(mockDashboardMetrics);
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to fetch metrics');
+      setError(err?.message || 'Failed to load mock metrics');
     } finally {
       setLoading(false);
     }
@@ -36,14 +35,14 @@ export const useCampaigns = (platform?: string) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchCampaigns = async () => {
+  const fetchCampaigns = () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await getCampaigns({ platform });
-      setCampaigns(response.campaigns);
+      const filtered = platform ? mockCampaigns.filter((c) => c.platform.toLowerCase() === platform.toLowerCase()) : mockCampaigns;
+      setCampaigns(filtered);
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to fetch campaigns');
+      setError(err?.message || 'Failed to load mock campaigns');
     } finally {
       setLoading(false);
     }

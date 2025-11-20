@@ -66,6 +66,26 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model UiAsset {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String?  @map("tenant_id") @db.Uuid
+  name        String   @db.VarChar(255)
+  category    String   @db.VarChar(100)
+  description String?  @db.VarChar(500)
+  fileName    String   @map("file_name") @db.VarChar(255)
+  filePath    String   @map("file_path") @db.VarChar(500)
+  thumbnail   String?  @db.VarChar(500)
+  tags        Json     @default("[]")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([category])
+  @@unique([tenantId, fileName])
+  @@map("ui_assets")
+}
+
 model Tenant {
   id                 String         @id @default(uuid()) @db.Uuid
   name               String         @db.VarChar(255)
@@ -101,6 +121,7 @@ model Tenant {
   seoMetrics         SeoMetric[]
   tenantKpis         TenantKpi[]
   integrationNotifications IntegrationNotification[]
+  uiAssets           UiAsset[]
 
   @@map("tenants")
 }

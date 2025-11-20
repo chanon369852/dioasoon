@@ -85,6 +85,14 @@ export interface CurrentUser {
   lastName?: string | null;
   phone?: string | null;
   avatarUrl?: string | null;
+  title?: string | null;
+  location?: string | null;
+  lastLogin?: string | null;
+  team?: string | null;
+  timezone?: string | null;
+  language?: string | null;
+  bio?: string | null;
+  social?: Record<string, string> | null;
   role: string;
   tenantId: string;
   tenant?: TenantInfo;

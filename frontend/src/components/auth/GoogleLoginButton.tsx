@@ -92,7 +92,7 @@ export const GoogleLoginButton: React.FC<GoogleLoginButtonProps> = ({
           <GoogleIcon />
         )}
         <span>
-          {loading ? 'กำลังเชื่อมต่อ...' : 'เข้าสู่ระบบด้วย Google'}
+          {loading ? 'Connecting…' : 'Sign in with Google'}
         </span>
       </Button>
 

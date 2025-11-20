@@ -18,7 +18,7 @@ export const PrivacyPolicy: React.FC = () => {
             className="mb-4 text-gray-600 hover:text-gray-800"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            กลับ
+            Back
           </Button>
           
           <Card className="border-0 shadow-xl bg-white/80 backdrop-blur-sm">
@@ -26,12 +26,12 @@ export const PrivacyPolicy: React.FC = () => {
               <div className="mx-auto mb-4 p-3 bg-gradient-to-r from-green-600 to-emerald-600 rounded-full">
                 <Shield className="h-8 w-8 text-white" />
               </div>
-              <CardTitle className="text-3xl text-gray-900">นโยบายความเป็นส่วนตัว</CardTitle>
+              <CardTitle className="text-3xl text-gray-900">Privacy Policy</CardTitle>
               <p className="text-gray-600 mt-2">Privacy Policy - RGA Dashboard</p>
               <div className="flex items-center justify-center space-x-4 mt-4 text-sm text-gray-500">
                 <div className="flex items-center">
                   <Calendar className="h-4 w-4 mr-1" />
-                  <span>อัปเดตล่าสุด: 13 พฤศจิกายน 2025</span>
+                  <span>Last updated: 13 November 2025</span>
                 </div>
               </div>
             </CardHeader>
@@ -41,23 +41,21 @@ export const PrivacyPolicy: React.FC = () => {
         {/* Content */}
         <Card className="border-0 shadow-xl bg-white/80 backdrop-blur-sm">
           <CardContent className="p-8 space-y-8">
-            
             {/* Introduction */}
             <section>
               <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center">
                 <Eye className="h-6 w-6 mr-2 text-green-600" />
-                บทนำ
+                Introduction
               </h2>
               <div className="prose prose-gray max-w-none">
                 <p className="text-gray-700 leading-relaxed">
-                  RGA Analytics Company Limited ("เรา", "บริษัท") ให้ความสำคัญกับความเป็นส่วนตัวและการคุ้มครองข้อมูลส่วนบุคคลของท่าน 
-                  นโยบายความเป็นส่วนตัวนี้อธิบายวิธีการที่เราเก็บรวบรวม ใช้ เปิดเผย และคุ้มครองข้อมูลส่วนบุคคลของท่าน
-                  เมื่อท่านใช้บริการ RGA Dashboard
+                  RGA Analytics Company Limited ("we", "us", or "our") is committed to safeguarding your privacy. This Privacy Policy
+                  explains how we collect, use, disclose, and protect personal information when you use the RGA Dashboard platform.
                 </p>
                 <div className="bg-green-50 border-l-4 border-green-400 p-4 mt-4">
                   <p className="text-green-800">
-                    <strong>ความมั่นใจของเรา:</strong> เราปฏิบัติตามกฎหมายคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) 
-                    และมาตรฐานสากลในการคุ้มครองข้อมูล
+                    <strong>Our commitment:</strong> We comply with Thailand's Personal Data Protection Act (PDPA) and international
+                    security best practices.
                   </p>
                 </div>
               </div>
@@ -67,56 +65,56 @@ export const PrivacyPolicy: React.FC = () => {
             <section>
               <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center">
                 <Database className="h-6 w-6 mr-2 text-blue-600" />
-                1. ข้อมูลที่เราเก็บรวบรวม
+                1. Data We Collect
               </h2>
-              
+
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-800 mb-3">1.1 ข้อมูลที่ท่านให้โดยตรง</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-3">1.1 Information you provide directly</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="bg-blue-50 p-4 rounded-lg">
-                      <h4 className="font-medium text-blue-900 mb-2">ข้อมูลบัญชี</h4>
+                      <h4 className="font-medium text-blue-900 mb-2">Account details</h4>
                       <ul className="text-blue-800 text-sm space-y-1">
-                        <li>• ชื่อ-นามสกุล</li>
-                        <li>• อีเมล</li>
-                        <li>• เบอร์โทรศัพท์</li>
-                        <li>• รหัสผ่าน (เข้ารหัส)</li>
+                        <li>• Full name</li>
+                        <li>• Email address</li>
+                        <li>• Phone number</li>
+                        <li>• Passwords (encrypted)</li>
                       </ul>
                     </div>
                     <div className="bg-purple-50 p-4 rounded-lg">
-                      <h4 className="font-medium text-purple-900 mb-2">ข้อมูลองค์กร</h4>
+                      <h4 className="font-medium text-purple-900 mb-2">Organization information</h4>
                       <ul className="text-purple-800 text-sm space-y-1">
-                        <li>• ชื่อบริษัท/องค์กร</li>
-                        <li>• ตำแหน่งงาน</li>
-                        <li>• ที่อยู่ธุรกิจ</li>
-                        <li>• ข้อมูลการเรียกเก็บเงิน</li>
+                        <li>• Company / organization name</li>
+                        <li>• Job title</li>
+                        <li>• Business address</li>
+                        <li>• Billing information</li>
                       </ul>
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-800 mb-3">1.2 ข้อมูลที่เก็บอัตโนมัติ</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-3">1.2 Information collected automatically</h3>
                   <div className="bg-gray-50 p-4 rounded-lg">
                     <ul className="text-gray-700 space-y-2">
-                      <li><strong>ข้อมูลการใช้งาน:</strong> หน้าที่เข้าชม เวลาที่ใช้ คลิกและการโต้ตอบ</li>
-                      <li><strong>ข้อมูลอุปกรณ์:</strong> ประเภทอุปกรณ์ ระบบปฏิบัติการ เบราว์เซอร์</li>
-                      <li><strong>ข้อมูลเครือข่าย:</strong> IP Address ตำแหน่งทั่วไป (ระดับเมือง)</li>
-                      <li><strong>คุกกี้:</strong> เพื่อปรับปรุงประสบการณ์การใช้งาน</li>
+                      <li><strong>Usage data:</strong> pages viewed, time spent, clicks, and interactions</li>
+                      <li><strong>Device data:</strong> device type, operating system, browser</li>
+                      <li><strong>Network data:</strong> IP address, approximate location (city level)</li>
+                      <li><strong>Cookies:</strong> to enable seamless sessions and remember preferences</li>
                     </ul>
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-800 mb-3">1.3 ข้อมูลจากบุคคลที่สาม</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-3">1.3 Data from third parties</h3>
                   <div className="bg-orange-50 p-4 rounded-lg">
                     <p className="text-orange-800 mb-2">
-                      <strong>การเชื่อมต่อ Social Media:</strong> เมื่อท่านเชื่อมต่อบัญชี Google, Facebook, TikTok
+                      <strong>Social platform connections:</strong> when you link Google, Facebook, TikTok, or other integrations.
                     </p>
                     <ul className="text-orange-700 text-sm space-y-1">
-                      <li>• ข้อมูลโปรไฟล์สาธารณะ</li>
-                      <li>• รูปโปรไฟล์</li>
-                      <li>• ข้อมูลสถิติ (หากได้รับอนุญาต)</li>
+                      <li>• Public profile attributes</li>
+                      <li>• Profile photos</li>
+                      <li>• Campaign metrics or insights (when permission is granted)</li>
                     </ul>
                   </div>
                 </div>
@@ -125,45 +123,45 @@ export const PrivacyPolicy: React.FC = () => {
 
             {/* Section 2 */}
             <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">2. วัตถุประสงค์การใช้ข้อมูล</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">2. How we use data</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <div className="bg-blue-50 p-4 rounded-lg">
-                    <h3 className="font-semibold text-blue-900 mb-2">การให้บริการ</h3>
+                    <h3 className="font-semibold text-blue-900 mb-2">Delivering the service</h3>
                     <ul className="text-blue-800 text-sm space-y-1">
-                      <li>• สร้างและจัดการบัญชี</li>
-                      <li>• ให้บริการตามที่ร้องขอ</li>
-                      <li>• ประมวลผลข้อมูลการตลาด</li>
-                      <li>• สร้างรายงานและการวิเคราะห์</li>
+                      <li>• Create and manage accounts</li>
+                      <li>• Provide requested analytics features</li>
+                      <li>• Process marketing performance data</li>
+                      <li>• Generate dashboards and reports</li>
                     </ul>
                   </div>
                   <div className="bg-green-50 p-4 rounded-lg">
-                    <h3 className="font-semibold text-green-900 mb-2">การปรับปรุงบริการ</h3>
+                    <h3 className="font-semibold text-green-900 mb-2">Improving the platform</h3>
                     <ul className="text-green-800 text-sm space-y-1">
-                      <li>• วิเคราะห์การใช้งาน</li>
-                      <li>• พัฒนาฟีเจอร์ใหม่</li>
-                      <li>• แก้ไขข้อบกพร่อง</li>
-                      <li>• เพิ่มประสิทธิภาพ</li>
+                      <li>• Analyze product usage</li>
+                      <li>• Develop new capabilities</li>
+                      <li>• Fix bugs and optimize performance</li>
+                      <li>• Train AI recommendations responsibly</li>
                     </ul>
                   </div>
                 </div>
                 <div className="space-y-4">
                   <div className="bg-purple-50 p-4 rounded-lg">
-                    <h3 className="font-semibold text-purple-900 mb-2">การสื่อสาร</h3>
+                    <h3 className="font-semibold text-purple-900 mb-2">Communication</h3>
                     <ul className="text-purple-800 text-sm space-y-1">
-                      <li>• ส่งการแจ้งเตือนสำคัญ</li>
-                      <li>• อัปเดตบริการ</li>
-                      <li>• การสนับสนุนลูกค้า</li>
-                      <li>• ข่าวสารผลิตภัณฑ์ (หากยินยอม)</li>
+                      <li>• Send critical service notices</li>
+                      <li>• Share updates or new features</li>
+                      <li>• Provide customer success support</li>
+                      <li>• Deliver marketing content with consent</li>
                     </ul>
                   </div>
                   <div className="bg-red-50 p-4 rounded-lg">
-                    <h3 className="font-semibold text-red-900 mb-2">ความปลอดภัย</h3>
+                    <h3 className="font-semibold text-red-900 mb-2">Security & compliance</h3>
                     <ul className="text-red-800 text-sm space-y-1">
-                      <li>• ป้องกันการฉ้อโกง</li>
-                      <li>• ตรวจจับการใช้งานผิดปกติ</li>
-                      <li>• รักษาความปลอดภัยระบบ</li>
-                      <li>• ปฏิบัติตามกฎหมาย</li>
+                      <li>• Prevent fraud and abuse</li>
+                      <li>• Detect unusual behavior</li>
+                      <li>• Maintain infrastructure integrity</li>
+                      <li>• Meet legal and regulatory duties</li>
                     </ul>
                   </div>
                 </div>
@@ -174,41 +172,39 @@ export const PrivacyPolicy: React.FC = () => {
             <section>
               <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center">
                 <Lock className="h-6 w-6 mr-2 text-red-600" />
-                3. การเปิดเผยข้อมูล
+                3. Data sharing & disclosure
               </h2>
               <div className="space-y-4">
                 <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4">
                   <p className="text-yellow-800">
-                    <strong>หลักการสำคัญ:</strong> เราไม่ขาย เช่า หรือแลกเปลี่ยนข้อมูลส่วนบุคคลของท่านกับบุคคลที่สาม
-                    เพื่อวัตถุประสงค์ทางการตลาด
+                    <strong>Core principle:</strong> We never sell, rent, or trade your personal information for advertising purposes.
                   </p>
                 </div>
-                
-                <h3 className="text-lg font-semibold text-gray-800">เราอาจเปิดเผยข้อมูลในกรณีต่อไปนี้:</h3>
+
+                <h3 className="text-lg font-semibold text-gray-800">We may share data only when:</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="bg-gray-50 p-4 rounded-lg">
-                    <h4 className="font-medium text-gray-900 mb-2">ผู้ให้บริการ</h4>
+                    <h4 className="font-medium text-gray-900 mb-2">Service providers</h4>
                     <p className="text-gray-700 text-sm">
-                      บริษัทที่ช่วยให้บริการ เช่น cloud hosting, payment processing, email service
-                      (ภายใต้ข้อตกลงความลับ)
+                      Trusted partners supporting hosting, payments, messaging, or analytics under confidentiality agreements.
                     </p>
                   </div>
                   <div className="bg-gray-50 p-4 rounded-lg">
-                    <h4 className="font-medium text-gray-900 mb-2">ข้อกำหนดทางกฎหมาย</h4>
+                    <h4 className="font-medium text-gray-900 mb-2">Legal requirements</h4>
                     <p className="text-gray-700 text-sm">
-                      เมื่อมีคำสั่งศาล หมายเรียก หรือข้อกำหนดทางกฎหมายที่บังคับให้เปิดเผย
+                      When compelled by court order, subpoena, or applicable law.
                     </p>
                   </div>
                   <div className="bg-gray-50 p-4 rounded-lg">
-                    <h4 className="font-medium text-gray-900 mb-2">การปกป้องสิทธิ์</h4>
+                    <h4 className="font-medium text-gray-900 mb-2">Protecting rights</h4>
                     <p className="text-gray-700 text-sm">
-                      เพื่อปกป้องสิทธิ์ ทรัพย์สิน หรือความปลอดภัยของเรา ผู้ใช้ หรือสาธารณชน
+                      To defend the rights, property, or safety of RGA, our users, or the public.
                     </p>
                   </div>
                   <div className="bg-gray-50 p-4 rounded-lg">
-                    <h4 className="font-medium text-gray-900 mb-2">การควบรวมกิจการ</h4>
+                    <h4 className="font-medium text-gray-900 mb-2">Business transactions</h4>
                     <p className="text-gray-700 text-sm">
-                      ในกรณีที่มีการควบรวม ซื้อขาย หรือโอนกิจการ (จะแจ้งให้ทราบล่วงหน้า)
+                      During mergers, acquisitions, or asset transfers (you will be notified in advance).
                     </p>
                   </div>
                 </div>
@@ -217,28 +213,27 @@ export const PrivacyPolicy: React.FC = () => {
 
             {/* Section 4 */}
             <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">4. การรักษาความปลอดภัยข้อมูล</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">4. Data security</h2>
               <div className="space-y-4">
                 <div className="bg-green-50 p-6 rounded-lg">
-                  <h3 className="font-semibold text-green-900 mb-3">มาตรการรักษาความปลอดภัย</h3>
+                  <h3 className="font-semibold text-green-900 mb-3">Safeguards we apply</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <ul className="text-green-800 space-y-2">
-                      <li>• <strong>การเข้ารหัส:</strong> SSL/TLS สำหรับการส่งข้อมูล</li>
-                      <li>• <strong>การเข้ารหัสฐานข้อมูล:</strong> AES-256 encryption</li>
-                      <li>• <strong>การควบคุมการเข้าถึง:</strong> Multi-factor authentication</li>
+                      <li>• <strong>Encryption:</strong> TLS in transit and AES-256 at rest</li>
+                      <li>• <strong>Access controls:</strong> role-based access plus MFA</li>
+                      <li>• <strong>Network security:</strong> segmented infrastructure and monitoring</li>
                     </ul>
                     <ul className="text-green-800 space-y-2">
-                      <li>• <strong>การสำรองข้อมูล:</strong> สำรองอัตโนมัติทุกวัน</li>
-                      <li>• <strong>การตรวจสอบ:</strong> Security audit เป็นประจำ</li>
-                      <li>• <strong>การฝึกอบรม:</strong> พนักงานได้รับการฝึกอบรมความปลอดภัย</li>
+                      <li>• <strong>Backups:</strong> automated encrypted backups every day</li>
+                      <li>• <strong>Audits:</strong> scheduled security reviews and penetration tests</li>
+                      <li>• <strong>Training:</strong> staff complete annual security awareness programs</li>
                     </ul>
                   </div>
                 </div>
-                
+
                 <div className="bg-blue-50 border-l-4 border-blue-400 p-4">
                   <p className="text-blue-800">
-                    <strong>การแจ้งเหตุการณ์:</strong> หากเกิดการละเมิดข้อมูล เราจะแจ้งให้ท่านและหน่วยงานที่เกี่ยวข้อง
-                    ทราบภายใน 72 ชั่วโมง
+                    <strong>Incident response:</strong> If a data breach occurs, we will notify affected users and regulators within 72 hours.
                   </p>
                 </div>
               </div>
@@ -246,36 +241,35 @@ export const PrivacyPolicy: React.FC = () => {
 
             {/* Section 5 */}
             <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">5. สิทธิ์ของเจ้าของข้อมูล</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">5. Your privacy rights</h2>
               <div className="space-y-4">
                 <p className="text-gray-700">
-                  ท่านมีสิทธิ์ตามกฎหมายคุ้มครองข้อมูลส่วนบุคคล ดังนี้:
+                  Depending on your jurisdiction, you may exercise the following rights:
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="bg-indigo-50 p-4 rounded-lg">
-                    <h3 className="font-semibold text-indigo-900 mb-2">สิทธิ์พื้นฐาน</h3>
+                    <h3 className="font-semibold text-indigo-900 mb-2">Core rights</h3>
                     <ul className="text-indigo-800 text-sm space-y-1">
-                      <li>• <strong>เข้าถึง:</strong> ขอดูข้อมูลที่เราเก็บ</li>
-                      <li>• <strong>แก้ไข:</strong> ปรับปรุงข้อมูลที่ไม่ถูกต้อง</li>
-                      <li>• <strong>ลบ:</strong> ขอลบข้อมูลส่วนบุคคล</li>
-                      <li>• <strong>โอน:</strong> ขอข้อมูลในรูปแบบที่อ่านได้</li>
+                      <li>• <strong>Access:</strong> request a copy of the data we hold</li>
+                      <li>• <strong>Correction:</strong> update inaccurate or incomplete data</li>
+                      <li>• <strong>Deletion:</strong> ask us to erase personal data</li>
+                      <li>• <strong>Portability:</strong> receive data in a structured format</li>
                     </ul>
                   </div>
                   <div className="bg-pink-50 p-4 rounded-lg">
-                    <h3 className="font-semibold text-pink-900 mb-2">สิทธิ์เพิ่มเติม</h3>
+                    <h3 className="font-semibold text-pink-900 mb-2">Additional rights</h3>
                     <ul className="text-pink-800 text-sm space-y-1">
-                      <li>• <strong>จำกัด:</strong> จำกัดการประมวลผลข้อมูล</li>
-                      <li>• <strong>คัดค้าน:</strong> คัดค้านการใช้ข้อมูลบางอย่าง</li>
-                      <li>• <strong>ถอนยินยอม:</strong> ยกเลิกความยินยอมที่ให้ไว้</li>
-                      <li>• <strong>ร้องเรียน:</strong> ร้องเรียนต่อหน่วยงานกำกับ</li>
+                      <li>• <strong>Restriction:</strong> limit how we process certain data</li>
+                      <li>• <strong>Objection:</strong> object to processing for specific purposes</li>
+                      <li>• <strong>Withdraw consent:</strong> revoke consent at any time</li>
+                      <li>• <strong>Complain:</strong> contact a supervisory authority</li>
                     </ul>
                   </div>
                 </div>
-                
+
                 <div className="bg-gray-50 p-4 rounded-lg">
                   <p className="text-gray-700">
-                    <strong>วิธีการใช้สิทธิ์:</strong> ส่งคำขอมาที่ privacy@rgadashboard.com 
-                    เราจะตอบกลับภายใน 30 วัน
+                    <strong>How to exercise your rights:</strong> email privacy@rgadashboard.com with your request and we will respond within 30 days.
                   </p>
                 </div>
               </div>
@@ -283,45 +277,45 @@ export const PrivacyPolicy: React.FC = () => {
 
             {/* Section 6 */}
             <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">6. คุกกี้และเทคโนโลยีติดตาม</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">6. Cookies & tracking technologies</h2>
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="bg-yellow-50 p-4 rounded-lg">
-                    <h3 className="font-semibold text-yellow-900 mb-2">คุกกี้จำเป็น</h3>
+                    <h3 className="font-semibold text-yellow-900 mb-2">Essential cookies</h3>
                     <p className="text-yellow-800 text-sm">
-                      สำหรับการทำงานพื้นฐานของเว็บไซต์ เช่น การเข้าสู่ระบบ การรักษาความปลอดภัย
+                      Required for authentication, security, and basic site functionality.
                     </p>
                   </div>
                   <div className="bg-blue-50 p-4 rounded-lg">
-                    <h3 className="font-semibold text-blue-900 mb-2">คุกกี้การวิเคราะห์</h3>
+                    <h3 className="font-semibold text-blue-900 mb-2">Analytics cookies</h3>
                     <p className="text-blue-800 text-sm">
-                      เพื่อเข้าใจการใช้งานและปรับปรุงบริการ (ใช้เมื่อได้รับความยินยอม)
+                      Help us understand product usage and improve performance (used only with consent).
                     </p>
                   </div>
                   <div className="bg-purple-50 p-4 rounded-lg">
-                    <h3 className="font-semibold text-purple-900 mb-2">คุกกี้การตลาด</h3>
+                    <h3 className="font-semibold text-purple-900 mb-2">Marketing cookies</h3>
                     <p className="text-purple-800 text-sm">
-                      สำหรับแสดงโฆษณาที่เกี่ยวข้อง (ใช้เมื่อได้รับความยินยอม)
+                      Enable personalized content or campaigns when you opt in.
                     </p>
                   </div>
                 </div>
                 <p className="text-gray-700 text-sm">
-                  ท่านสามารถจัดการการตั้งค่าคุกกี้ได้ในเบราว์เซอร์ของท่าน
+                  You can adjust cookie preferences through your browser settings at any time.
                 </p>
               </div>
             </section>
 
             {/* Section 7 */}
             <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">7. การเก็บรักษาข้อมูล</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">7. Data retention</h2>
               <div className="space-y-4">
                 <div className="bg-gray-50 p-4 rounded-lg">
-                  <h3 className="font-semibold text-gray-900 mb-2">ระยะเวลาการเก็บรักษา</h3>
+                  <h3 className="font-semibold text-gray-900 mb-2">Retention periods</h3>
                   <ul className="text-gray-700 space-y-2">
-                    <li>• <strong>ข้อมูลบัญชี:</strong> ตลอดระยะเวลาที่ใช้บริการ + 7 ปี (ตามกฎหมายภาษี)</li>
-                    <li>• <strong>ข้อมูลการใช้งาน:</strong> 2 ปี (เพื่อการวิเคราะห์และปรับปรุง)</li>
-                    <li>• <strong>ข้อมูลการตลาด:</strong> จนกว่าจะถอนความยินยอม</li>
-                    <li>• <strong>ข้อมูลสำรอง:</strong> 30 วัน (เพื่อการกู้คืนในกรณีฉุกเฉิน)</li>
+                    <li>• <strong>Account records:</strong> as long as you are a customer plus 7 years (tax compliance)</li>
+                    <li>• <strong>Usage analytics:</strong> 2 years to improve product performance</li>
+                    <li>• <strong>Marketing data:</strong> until you withdraw consent</li>
+                    <li>• <strong>Backups:</strong> encrypted rolling backups retained for 30 days</li>
                   </ul>
                 </div>
               </div>
@@ -329,15 +323,15 @@ export const PrivacyPolicy: React.FC = () => {
 
             {/* Section 8 */}
             <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">8. การโอนข้อมูลข้ามประเทศ</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">8. International data transfers</h2>
               <div className="space-y-4">
                 <p className="text-gray-700">
-                  บริการของเราใช้ cloud infrastructure ที่อาจจัดเก็บข้อมูลในประเทศต่างๆ 
-                  เราจะใช้มาตรการคุ้มครองที่เหมาะสมตามมาตรฐานสากล
+                  We use cloud infrastructure that may store or process data outside your home country. Whenever data leaves Thailand,
+                  we implement safeguards aligned with global standards.
                 </p>
                 <div className="bg-blue-50 p-4 rounded-lg">
                   <p className="text-blue-800">
-                    <strong>การคุ้มครอง:</strong> Standard Contractual Clauses (SCCs) และการรับรองมาตรฐานความปลอดภัย
+                    <strong>Protection measures:</strong> Standard Contractual Clauses (SCCs), vendor due diligence, and continuous security reviews.
                   </p>
                 </div>
               </div>
@@ -347,27 +341,25 @@ export const PrivacyPolicy: React.FC = () => {
             <section className="border-t pt-8">
               <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center">
                 <Mail className="h-6 w-6 mr-2 text-green-600" />
-                การติดต่อเจ้าหน้าที่คุ้มครองข้อมูล
+                Contact the Data Protection Officer
               </h2>
               <div className="bg-green-50 p-6 rounded-lg">
                 <p className="text-green-700 mb-4">
-                  หากท่านมีคำถามเกี่ยวกับนโยบายความเป็นส่วนตัวหรือต้องการใช้สิทธิ์ของท่าน:
+                  If you have questions about this Privacy Policy or wish to exercise your rights, please reach out:
                 </p>
                 <div className="space-y-2 text-green-700">
-                  <p><strong>เจ้าหน้าที่คุ้มครองข้อมูล (DPO):</strong> คุณสมชาย ใจดี</p>
-                  <p><strong>อีเมล:</strong> privacy@rgadashboard.com</p>
-                  <p><strong>โทรศัพท์:</strong> 02-123-4567</p>
-                  <p><strong>ไปรษณีย์:</strong> 123 ถนนสุขุมวิท แขวงคลองเตย เขตคลองเตย กรุงเทพฯ 10110</p>
+                  <p><strong>Data Protection Officer (DPO):</strong> Somchai Jaidee</p>
+                  <p><strong>Email:</strong> privacy@rgadashboard.com</p>
+                  <p><strong>Phone:</strong> +66 (0)2-123-4567</p>
+                  <p><strong>Mailing address:</strong> 123 Sukhumvit Road, Khlong Toei, Bangkok 10110, Thailand</p>
                 </div>
                 <div className="mt-4 p-3 bg-green-100 rounded">
                   <p className="text-green-800 text-sm">
-                    <strong>สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล:</strong> 
-                    หากไม่พอใจการตอบสนอง ท่านสามารถร้องเรียนได้ที่ www.pdpc.go.th
+                    <strong>Regulator contact:</strong> If you are unsatisfied with our response, you may contact the PDPC at www.pdpc.go.th.
                   </p>
                 </div>
               </div>
             </section>
-
           </CardContent>
         </Card>
 
@@ -377,7 +369,7 @@ export const PrivacyPolicy: React.FC = () => {
             onClick={() => navigate('/')}
             className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
           >
-            กลับสู่หน้าหลัก
+            Back to Home
           </Button>
         </div>
       </div>

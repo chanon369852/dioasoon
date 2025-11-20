@@ -111,10 +111,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onForgotPassword, onRegist
       <div
         className="absolute inset-0 opacity-100"
         style={{
-          backgroundImage: 'url(/assets/glitter-login-bg.jpg)',
+          backgroundImage: "url('/assets/glitter-login-bg.jpg')",
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat'
+          backgroundRepeat: 'no-repeat',
         }}
       />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(249,115,22,0.25),_transparent_55%)]" />
@@ -134,13 +134,13 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onForgotPassword, onRegist
               <div className="absolute left-0 bottom-10 h-52 w-52 rounded-full bg-gradient-to-br from-orange-400/40 to-transparent blur-[90px]" />
             </div>
             <div className="relative space-y-8">
-              <div className="flex items-center gap-4">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 via-orange-400 to-yellow-300 text-2xl font-black tracking-tight text-black shadow-[0_0_40px_rgba(249,115,22,0.55)]">
-                  RGA
-                </div>
-                <div>
-                  <p className="text-xs uppercase tracking-[0.55em] text-orange-200">Rise Group Asia</p>
-                  <p className="text-2xl font-bold text-white">Intelligence Operations Suite</p>
+              <div className="flex flex-col gap-3 text-left">
+                <p className="text-xs uppercase tracking-[0.65em] text-orange-100/90">RISE GROUP ASIA</p>
+                <div className="flex items-center gap-5">
+                  <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-orange-500 via-orange-400 to-yellow-300 text-2xl font-black tracking-tight text-black shadow-[0_0_45px_rgba(249,115,22,0.45)]">
+                    RGA
+                  </div>
+                  <p className="text-2xl font-bold text-white leading-snug">Intelligence Operations Suite</p>
                 </div>
               </div>
               <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-black/40 shadow-inner">

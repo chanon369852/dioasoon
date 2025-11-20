@@ -123,9 +123,9 @@ const Checklist: React.FC = () => {
   const handleConfigure = (provider: string, label: string) => {
     const timestamp = new Date().toLocaleString()
     setPlatformAlert({
-      title: `${label} integration ยังไม่พร้อมเชื่อมต่อ`,
+      title: `${label} integration is not ready yet`,
       description:
-        'ขณะนี้ระบบกำลังเตรียมเชื่อมต่อ API จากแพลตฟอร์มดังกล่าว โปรดตรวจสอบสิทธิ์การเข้าถึงและรอให้ผู้ดูแลทำการเชื่อมต่อ เมื่อพร้อมแล้วคุณจะได้รับการแจ้งเตือนอัตโนมัติในหน้านี้',
+        'We are still preparing the API connection for this platform. Please verify access permissions and wait for the administrator to finish setup. You will receive an automatic alert here once it is ready.',
       timestamp,
     })
   }
@@ -153,28 +153,47 @@ const Checklist: React.FC = () => {
   }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-8 overflow-hidden bg-gradient-to-b from-[#222222] via-[#2f2f2f] to-[#3a3a3a]">
-      <div className="absolute inset-0 opacity-40" style={{ backgroundImage: "url('/image/—Pngtree—black and orange glitter background_1233513.jpg')", backgroundSize: 'cover', backgroundPosition: 'center' }} />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.25),_transparent_65%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(160deg,rgba(0,0,0,0.75),rgba(0,0,0,0.35))]" />
+    <div className="relative min-h-screen flex items-center justify-center p-8 overflow-hidden bg-black">
+      <div className="absolute inset-0">
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-80"
+          style={{ backgroundImage: "url('/image/galaxy-wallpaper-warm-colors.jpg')" }}
+        />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,190,92,0.35),_transparent_65%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(160deg,rgba(5,5,5,0.85),rgba(5,5,5,0.4))]" />
+      </div>
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute inset-x-10 top-6 h-64 rounded-full bg-white/8 blur-3xl" />
         <div className="absolute inset-x-20 bottom-6 h-80 rounded-full bg-black/30 blur-[160px]" />
       </div>
       <div className="relative w-full max-w-5xl rounded-[40px] border border-white/10 bg-white/97 p-10 shadow-[0_60px_120px_rgba(0,0,0,0.45)] space-y-10">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-2 text-gray-900">
-            <p className="text-xs uppercase tracking-[0.6em] text-[#f18e49]">Onboarding flow</p>
-            <h1 className="text-4xl font-semibold text-gray-900">Checklist</h1>
-            <p className="text-base text-gray-600 max-w-xl">Link every data source to unlock the full real-time dashboard experience before entering the live RGA workspace.</p>
+          <div className="space-y-3 text-white">
+            <p className="text-xs uppercase tracking-[0.65em] text-orange-300">Onboarding flow</p>
+            <h1 className="text-4xl font-bold text-white drop-shadow-[0_4px_30px_rgba(0,0,0,0.45)]">Checklist</h1>
+            <p className="text-base text-white/80 max-w-xl leading-relaxed">Link every data source to unlock the full real-time dashboard experience before entering the live RGA workspace.</p>
           </div>
-          <div className="flex items-center gap-4 rounded-3xl border border-orange-200 bg-gradient-to-br from-[#1b1b1b] via-[#0f0f0f] to-[#050505] px-6 py-4 shadow-[0_20px_40px_rgba(0,0,0,0.3)]">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 via-orange-400 to-amber-200 text-2xl font-black tracking-tight text-black shadow-[0_0_40px_rgba(249,115,22,0.45)]">
-              RGA
+          <div className="relative overflow-hidden rounded-3xl border border-orange-200/60 bg-[#050505] px-8 py-6 text-white shadow-[0_20px_40px_rgba(0,0,0,0.4)]">
+            <div className="absolute inset-0 opacity-40">
+              <div className="absolute -top-10 -right-6 h-52 w-52 rounded-full bg-orange-500/30 blur-[90px]" />
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.08),_transparent_70%)]" />
             </div>
-            <div>
-              <p className="text-xs uppercase tracking-[0.42em] text-orange-200">Rise Group Asia</p>
-              <p className="text-lg font-semibold text-white">Intelligence Operations Suite</p>
+            <div className="relative space-y-4">
+              <p className="text-xs uppercase tracking-[0.65em] text-orange-200">Rise Group Asia</p>
+              <div className="flex flex-wrap items-center gap-5">
+                <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-orange-500 via-orange-400 to-amber-200 text-2xl font-black tracking-tight text-black shadow-[0_0_35px_rgba(249,115,22,0.45)]">
+                  RGA
+                </div>
+                <div>
+                  <p className="text-xl font-semibold leading-snug text-white drop-shadow-[0_2px_20px_rgba(0,0,0,0.55)]">Intelligence Operations Suite</p>
+                  <p className="text-xs tracking-[0.35em] text-white/80 uppercase">Mission Control Checklist</p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-3 text-[11px] text-white/70">
+                <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-orange-400" />Sync readiness</span>
+                <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />Security verified</span>
+                <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-white/70" />Ops escalation plan</span>
+              </div>
             </div>
           </div>
         </div>
@@ -215,7 +234,7 @@ const Checklist: React.FC = () => {
                   <div>
                     <p className="font-semibold text-white">{platformAlert.title}</p>
                     <p className="text-sm text-white/80">{platformAlert.description}</p>
-                    <p className="text-xs text-white/50 mt-1">อัปเดตเมื่อ {platformAlert.timestamp}</p>
+                    <p className="text-xs text-white/50 mt-1">Updated {platformAlert.timestamp}</p>
                   </div>
                 </div>
               </div>
@@ -270,16 +289,16 @@ const Checklist: React.FC = () => {
                 </div>
               </div>
             )}
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between mb-4">
               <div>
                 <p className="text-xs uppercase tracking-[0.4em] text-white/50">Integrations</p>
                 <h3 className="text-xl font-semibold">Connect external APIs</h3>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Button
                   variant="outline"
                   size="sm"
-                  className="gap-2 border-white/30 bg-white/5 text-white hover:bg-white/10"
+                  className="w-full sm:w-auto gap-2 border-white/30 bg-white/5 text-white hover:bg-white/10 justify-center"
                   onClick={() => navigate('/integrations')}
                 >
                   Open workspace
@@ -287,7 +306,7 @@ const Checklist: React.FC = () => {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="gap-2 border-white/30 bg-white/5 text-white hover:bg-white/10"
+                  className="w-full sm:w-auto gap-2 border-white/30 bg-white/5 text-white hover:bg-white/10 justify-center"
                   onClick={loadIntegrations}
                   disabled={loading || actionTarget === 'reset-all'}
                 >
@@ -297,7 +316,7 @@ const Checklist: React.FC = () => {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="gap-2 border-white/30 bg-white/5 text-white hover:bg-white/10"
+                  className="w-full sm:w-auto gap-2 border-white/30 bg-white/5 text-white hover:bg-white/10 justify-center"
                   onClick={handleResetAll}
                   disabled={!integrations.some((integration) => integration.isActive) || actionTarget === 'reset-all'}
                 >
@@ -339,7 +358,7 @@ const Checklist: React.FC = () => {
 
                     <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:gap-4">
                       <span
-                        className={`px-3 py-1 rounded-full text-sm font-medium border ${
+                        className={`px-3 py-1 rounded-full text-sm font-medium text-center whitespace-nowrap w-full sm:w-auto min-w-[110px] border ${
                           step.status === 'connected'
                             ? 'border-emerald-400/30 text-emerald-200 bg-emerald-500/10'
                             : 'border-white/20 text-white/70'
@@ -378,7 +397,7 @@ const Checklist: React.FC = () => {
                         )}
                         <Button
                           variant="outline"
-                          className="min-w-[150px] border-white/25 text-white/80 hover:bg-white/10"
+                          className="w-full sm:min-w-[150px] border-white/25 text-white/80 hover:bg-white/10"
                           onClick={() => handleConfigure(step.provider, step.label)}
                         >
                           Open data setup
@@ -394,7 +413,7 @@ const Checklist: React.FC = () => {
           <div className="flex justify-end mt-8">
             <Button
               variant="outline"
-              className="px-6 py-3 text-lg border-white/30 text-white hover:bg-white/10"
+              className="w-full sm:w-auto px-6 py-3 text-lg border-white/30 text-white hover:bg-white/10"
               onClick={handleSkip}
             >
               Skip for now

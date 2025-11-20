@@ -43,7 +43,7 @@ export const TermsOfService: React.FC = () => {
             className="mb-4 text-gray-600 hover:text-gray-800"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            กลับ
+            Back
           </Button>
           
           <Card className="border-0 shadow-xl bg-white/80 backdrop-blur-sm">
@@ -51,12 +51,12 @@ export const TermsOfService: React.FC = () => {
               <div className="mx-auto mb-4 p-3 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full">
                 <FileText className="h-8 w-8 text-white" />
               </div>
-              <CardTitle className="text-3xl text-gray-900">ข้อกำหนดและเงื่อนไข</CardTitle>
+              <CardTitle className="text-3xl text-gray-900">Terms & Conditions</CardTitle>
               <p className="text-gray-600 mt-2">Terms of Service - RGA Dashboard</p>
               <div className="flex items-center justify-center space-x-4 mt-4 text-sm text-gray-500">
                 <div className="flex items-center">
                   <Calendar className="h-4 w-4 mr-1" />
-                  <span>อัปเดตล่าสุด: 13 พฤศจิกายน 2025</span>
+                  <span>Last updated: 13 November 2025</span>
                 </div>
               </div>
             </CardHeader>
@@ -71,82 +71,82 @@ export const TermsOfService: React.FC = () => {
             <section>
               <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center">
                 <Shield className="h-6 w-6 mr-2 text-blue-600" />
-                1. การยอมรับข้อกำหนด
+                1. Acceptance of Terms
               </h2>
               <div className="prose prose-gray max-w-none">
                 <p className="text-gray-700 leading-relaxed">
-                  การเข้าใช้งานและใช้บริการ RGA Dashboard ("บริการ") ที่ดำเนินการโดย RGA Analytics Company Limited ("เรา", "บริษัท") 
-                  ถือว่าท่านยอมรับและตกลงที่จะปฏิบัติตามข้อกำหนดและเงื่อนไขเหล่านี้ทั้งหมด หากท่านไม่ยอมรับข้อกำหนดเหล่านี้ 
-                  กรุณาหยุดการใช้งานบริการทันที
+                  By accessing and using RGA Dashboard (the "Service") operated by RGA Analytics Company Limited ("we", "us", or "our"),
+                  you acknowledge that you have read, understood, and agree to be bound by these Terms of Service. If you do not agree,
+                  please stop using the Service immediately.
                 </p>
               </div>
             </section>
 
             {/* Section 2 */}
             <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">2. คำนิยาม</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">2. Definitions</h2>
               <div className="space-y-3">
                 <div className="bg-gray-50 p-4 rounded-lg">
-                  <p><strong>"บริการ"</strong> หมายถึง แพลตฟอร์ม RGA Dashboard และบริการที่เกี่ยวข้องทั้งหมด</p>
+                  <p><strong>"Service"</strong> means the RGA Dashboard platform and all related offerings.</p>
                 </div>
                 <div className="bg-gray-50 p-4 rounded-lg">
-                  <p><strong>"ผู้ใช้"</strong> หมายถึง บุคคลหรือนิติบุคคลที่ใช้งานบริการของเรา</p>
+                  <p><strong>"User"</strong> means any individual or entity that accesses or uses the Service.</p>
                 </div>
                 <div className="bg-gray-50 p-4 rounded-lg">
-                  <p><strong>"ข้อมูล"</strong> หมายถึง ข้อมูลทุกประเภทที่ผู้ใช้อัปโหลด จัดเก็บ หรือประมวลผลผ่านบริการ</p>
+                  <p><strong>"Data"</strong> means any type of information uploaded, stored, or processed through the Service.</p>
                 </div>
               </div>
             </section>
 
             {/* Section 3 */}
             <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">3. การใช้งานบริการ</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">3. Using the Service</h2>
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-gray-800">3.1 สิทธิ์การใช้งาน</h3>
+                <h3 className="text-lg font-semibold text-gray-800">3.1 License</h3>
                 <ul className="list-disc list-inside space-y-2 text-gray-700 ml-4">
-                  <li>เราให้สิทธิ์แก่ท่านในการใช้งานบริการตามแผนที่ท่านเลือก</li>
-                  <li>สิทธิ์การใช้งานเป็นแบบไม่เฉพาะเจาะจงและไม่สามารถโอนได้</li>
-                  <li>ท่านต้องใช้งานบริการตามกฎหมายและข้อกำหนดนี้เท่านั้น</li>
+                  <li>We grant you a non-exclusive, non-transferable right to use the Service according to your selected plan.</li>
+                  <li>You agree to use the Service only for lawful purposes and in compliance with these Terms.</li>
+                  <li>You are responsible for ensuring that your use complies with all applicable regulations.</li>
                 </ul>
 
-                <h3 className="text-lg font-semibold text-gray-800 mt-6">3.2 ข้อจำกัดการใช้งาน</h3>
+                <h3 className="text-lg font-semibold text-gray-800 mt-6">3.2 Restrictions</h3>
                 <ul className="list-disc list-inside space-y-2 text-gray-700 ml-4">
-                  <li>ห้ามใช้บริการเพื่อกิจกรรมที่ผิดกฎหมายหรือไม่เหมาะสม</li>
-                  <li>ห้ามพยายามเข้าถึงระบบโดยไม่ได้รับอนุญาต</li>
-                  <li>ห้ามรบกวนหรือขัดขวางการทำงานของบริการ</li>
-                  <li>ห้ามคัดลอก ดัดแปลง หรือจำหน่ายบริการโดยไม่ได้รับอนุญาต</li>
+                  <li>Do not use the Service for illegal, harmful, or abusive activities.</li>
+                  <li>Do not attempt to gain unauthorized access to the platform or related systems.</li>
+                  <li>Do not interfere with Service performance or security.</li>
+                  <li>Do not copy, modify, resell, or distribute the Service without prior written consent.</li>
                 </ul>
               </div>
             </section>
 
             {/* Section 4 */}
             <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">4. บัญชีผู้ใช้</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">4. User Accounts</h2>
               <div className="space-y-4">
                 <p className="text-gray-700">
-                  ท่านมีหน้าที่รับผิดชอบในการรักษาความปลอดภัยของบัญชีและรหัสผ่าน และรับผิดชอบต่อกิจกรรมทั้งหมด
-                  ที่เกิดขึ้นภายใต้บัญชีของท่าน
+                  You are responsible for maintaining the confidentiality of your account credentials and for all activities that
+                  occur under your account.
                 </p>
                 <ul className="list-disc list-inside space-y-2 text-gray-700 ml-4">
-                  <li>ข้อมูลที่ให้แก่เราต้องถูกต้องและเป็นปัจจุบัน</li>
-                  <li>แจ้งเราทันทีหากพบการใช้งานบัญชีโดยไม่ได้รับอนุญาต</li>
-                  <li>เราสงวนสิทธิ์ในการระงับหรือยกเลิกบัญชีที่ละเมิดข้อกำหนด</li>
+                  <li>Provide accurate, current, and complete information when registering or updating your profile.</li>
+                  <li>Notify us immediately of any unauthorized use or security incident.</li>
+                  <li>We may suspend or terminate accounts that violate these Terms.</li>
                 </ul>
               </div>
             </section>
 
             {/* Section 5 */}
             <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">5. ความเป็นส่วนตัวและข้อมูล</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">5. Privacy & Data</h2>
               <div className="space-y-4">
                 <p className="text-gray-700">
-                  เราให้ความสำคัญกับความเป็นส่วนตัวของท่าน การเก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคล
-                  เป็นไปตาม <a href="/privacy" className="text-blue-600 hover:text-blue-800 underline">นโยบายความเป็นส่วนตัว</a> ของเรา
+                  We respect your privacy. Collection, use, and disclosure of personal data follow our
+                  <a href="/privacy" className="text-blue-600 hover:text-blue-800 underline"> Privacy Policy</a>.
                 </p>
                 <div className="bg-blue-50 border-l-4 border-blue-400 p-4">
                   <p className="text-blue-800">
-                    <strong>หมายเหตุ:</strong> ข้อมูลที่ท่านอัปโหลดยังคงเป็นของท่าน เราจะไม่เข้าถึงหรือใช้ข้อมูลดังกล่าว
-                    เว้นแต่จำเป็นสำหรับการให้บริการหรือตามที่กฎหมายกำหนด
+                    <strong>Note:</strong> You retain ownership of the data you upload. We only access or process it to operate the Service
+                    or as required by law.
                   </p>
                 </div>
               </div>
@@ -154,59 +154,57 @@ export const TermsOfService: React.FC = () => {
 
             {/* Section 6 */}
             <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">6. การชำระเงินและการยกเลิก</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">6. Fees & Cancellation</h2>
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-gray-800">6.1 ค่าบริการ</h3>
+                <h3 className="text-lg font-semibold text-gray-800">6.1 Subscription</h3>
                 <ul className="list-disc list-inside space-y-2 text-gray-700 ml-4">
-                  <li>ค่าบริการเป็นไปตามแผนที่ท่านเลือก</li>
-                  <li>การชำระเงินต้องทำล่วงหน้าตามรอบบิล</li>
-                  <li>เราสงวนสิทธิ์ในการเปลี่ยนแปลงราคาโดยแจ้งให้ทราบล่วงหน้า 30 วัน</li>
+                  <li>Fees follow the pricing plan you select.</li>
+                  <li>Billing is due in advance for each billing cycle.</li>
+                  <li>We may adjust pricing with at least 30 days' notice.</li>
                 </ul>
 
-                <h3 className="text-lg font-semibold text-gray-800 mt-6">6.2 การยกเลิกบริการ</h3>
+                <h3 className="text-lg font-semibold text-gray-800 mt-6">6.2 Cancellation</h3>
                 <ul className="list-disc list-inside space-y-2 text-gray-700 ml-4">
-                  <li>ท่านสามารถยกเลิกบริการได้ตลอดเวลา</li>
-                  <li>การยกเลิกจะมีผลในรอบบิลถัดไป</li>
-                  <li>เราอาจยกเลิกบริการหากมีการละเมิดข้อกำหนด</li>
+                  <li>You may cancel at any time; cancellations take effect in the next billing cycle.</li>
+                  <li>We may suspend or terminate the Service if you violate these Terms.</li>
                 </ul>
               </div>
             </section>
 
             {/* Section 7 */}
             <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">7. การจำกัดความรับผิดชอบ</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">7. Disclaimer & Liability</h2>
               <div className="space-y-4">
                 <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4">
                   <p className="text-yellow-800">
-                    <strong>ข้อจำกัดสำคัญ:</strong> บริการให้บริการในสภาพ "ตามที่เป็น" เราไม่รับประกันว่าบริการจะไม่มีข้อผิดพลาด
-                    หรือจะทำงานได้อย่างต่อเนื่อง
+                    <strong>Important:</strong> The Service is provided "as is" without warranties of uninterrupted or error-free operation.
                   </p>
                 </div>
                 <ul className="list-disc list-inside space-y-2 text-gray-700 ml-4">
-                  <li>เราไม่รับผิดชอบต่อความเสียหายทางอ้อมหรือความเสียหายพิเศษ</li>
-                  <li>ความรับผิดชอบรวมของเราจำกัดอยู่ที่ค่าบริการที่ท่านชำระในรอบ 12 เดือนที่ผ่านมา</li>
-                  <li>เราแนะนำให้ท่านสำรองข้อมูลสำคัญเป็นประจำ</li>
+                  <li>We are not liable for indirect, incidental, or special damages.</li>
+                  <li>Our total liability is limited to the fees you paid during the preceding 12 months.</li>
+                  <li>We recommend backing up critical data regularly.</li>
                 </ul>
               </div>
             </section>
 
             {/* Section 8 */}
             <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">8. การเปลี่ยนแปลงข้อกำหนด</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">8. Changes to the Terms</h2>
               <div className="space-y-4">
                 <p className="text-gray-700">
-                  เราสงวนสิทธิ์ในการเปลี่ยนแปลงข้อกำหนดเหล่านี้ การเปลี่ยนแปลงที่สำคัญจะแจ้งให้ท่านทราบล่วงหน้า
-                  อย่างน้อย 30 วัน การใช้งานบริการต่อไปหลังจากการเปลี่ยนแปลงถือว่าท่านยอมรับข้อกำหนดใหม่
+                  We may update these Terms from time to time. Material updates will be communicated at least 30 days in advance.
+                  Continued use of the Service after changes take effect constitutes acceptance of the revised Terms.
                 </p>
               </div>
             </section>
 
             {/* Section 9 */}
             <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">9. กฎหมายที่ใช้บังคับ</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">9. Governing Law</h2>
               <div className="space-y-4">
                 <p className="text-gray-700">
-                  ข้อกำหนดนี้อยู่ภายใต้กฎหมายไทย ข้อพิพาทใดๆ จะอยู่ในเขตอำนาจศาลไทย
+                  These Terms are governed by the laws of Thailand, and any dispute will fall under the exclusive jurisdiction of Thai courts.
                 </p>
               </div>
             </section>
@@ -215,17 +213,17 @@ export const TermsOfService: React.FC = () => {
             <section className="border-t pt-8">
               <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center">
                 <Mail className="h-6 w-6 mr-2 text-blue-600" />
-                การติดต่อ
+                Contact
               </h2>
               <div className="bg-gray-50 p-6 rounded-lg">
                 <p className="text-gray-700 mb-4">
-                  หากท่านมีคำถามเกี่ยวกับข้อกำหนดและเงื่อนไขนี้ กรุณาติดต่อเราได้ที่:
+                  If you have questions about these Terms, reach us at:
                 </p>
                 <div className="space-y-2 text-gray-700">
-                  <p><strong>บริษัท:</strong> RGA Analytics Company Limited</p>
-                  <p><strong>อีเมล:</strong> legal@rgadashboard.com</p>
-                  <p><strong>เว็บไซต์:</strong> https://rgadashboard.com</p>
-                  <p><strong>ที่อยู่:</strong> 123 ถนนสุขุมวิท แขวงคลองเตย เขตคลองเตย กรุงเทพฯ 10110</p>
+                  <p><strong>Company:</strong> RGA Analytics Company Limited</p>
+                  <p><strong>Email:</strong> legal@rgadashboard.com</p>
+                  <p><strong>Website:</strong> https://rgadashboard.com</p>
+                  <p><strong>Address:</strong> 123 Sukhumvit Road, Khlong Toei, Bangkok 10110, Thailand</p>
                 </div>
               </div>
             </section>
@@ -239,7 +237,7 @@ export const TermsOfService: React.FC = () => {
             onClick={() => navigate('/')}
             className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
           >
-            กลับสู่หน้าหลัก
+            Back to Home
           </Button>
         </div>
       </div>

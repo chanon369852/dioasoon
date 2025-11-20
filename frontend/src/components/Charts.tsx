@@ -77,14 +77,14 @@ export const ScatterPerformanceChart: React.FC<ScatterPerformanceChartProps> = (
     <ResponsiveContainer width="100%" height={320}>
       <ScatterChart>
         <CartesianGrid strokeDasharray="3 3" />
-        <XAxis type="number" dataKey="spend" name={xLabel} tickFormatter={(value) => `฿${value / 1000}K`} />
+        <XAxis type="number" dataKey="spend" name={xLabel} tickFormatter={(value) => `THB ${(value / 1000).toFixed(1)}K`} />
         <YAxis type="number" dataKey="conversions" name={yLabel} />
         <ZAxis type="number" dataKey="cpa" range={[60, 260]} name="Avg. CPA" />
         <Tooltip
           formatter={(value, name) => {
-            if (name === 'spend') return [`฿${Number(value).toLocaleString()}`, xLabel];
+            if (name === 'spend') return [`THB ${Number(value).toLocaleString('en-US')}`, xLabel];
             if (name === 'conversions') return [Number(value).toLocaleString(), yLabel];
-            if (name === 'cpa') return [`฿${Number(value).toLocaleString()}`, 'Avg. CPA'];
+            if (name === 'cpa') return [`THB ${Number(value).toLocaleString('en-US')}`, 'Avg. CPA'];
             return [value, name];
           }}
           cursor={{ strokeDasharray: '3 3' }}
@@ -120,7 +120,7 @@ export const StockPerformanceChart: React.FC<StockPerformanceChartProps> = ({ ti
               const name = typeof rawName === 'string' ? rawName : String(rawName ?? '');
               if (['open', 'close', 'high', 'low'].includes(name)) {
                 const label = name.charAt(0).toUpperCase() + name.slice(1);
-                return [`฿${Number(value).toLocaleString()}`, label];
+                return [`THB ${Number(value).toLocaleString('en-US')}`, label];
               }
               return [value, name];
             }}
@@ -189,7 +189,7 @@ export const PlatformPieChart: React.FC<PlatformPieChartProps> = ({ data, title 
               <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
             ))}
           </Pie>
-          <Tooltip formatter={(value: number | string) => `฿${Number(value).toLocaleString('th-TH')}`} />
+          <Tooltip formatter={(value: number | string) => `THB ${Number(value).toLocaleString('en-US')}`} />
         </PieChart>
       </ResponsiveContainer>
     </div>

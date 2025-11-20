@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { CurrentUser } from '../types/api';
-import { getCurrentUser } from '../services/api';
+import { mockUserProfile } from '../data/mockDashboard';
 
 interface UseCurrentUserResult {
   user: CurrentUser | null;
@@ -18,10 +18,9 @@ export const useCurrentUser = (): UseCurrentUserResult => {
     try {
       setLoading(true);
       setError(null);
-      const currentUser = await getCurrentUser();
-      setUser(currentUser);
+      setUser(mockUserProfile as CurrentUser);
     } catch (err: any) {
-      const message = err?.response?.data?.message || 'ไม่สามารถดึงข้อมูลผู้ใช้ได้';
+      const message = err?.message || 'Unable to load mock user data';
       setError(message);
     } finally {
       setLoading(false);
