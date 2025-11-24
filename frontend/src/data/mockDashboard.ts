@@ -54,10 +54,10 @@ export const mockOverviewRealtime = {
 };
 
 export const mockCommerceProfitability = [
-  { label: 'Budget', value: 420_000, color: '#f97316' },
-  { label: 'Investment Cost', value: 360_000, color: '#fb923c' },
-  { label: 'Sales Revenue', value: 540_000, color: '#facc15' },
-  { label: 'Net Profit', value: 320_000, color: '#84cc16' },
+  { label: 'Budget', value: 60_000, color: '#60a5fa' },
+  { label: 'Investment Cost', value: 40_000, color: '#ec4899' },
+  { label: 'Sales Revenue', value: 50_000, color: '#f97316' },
+  { label: 'Net Profit', value: 80_000, color: '#22c55e' },
 ];
 
 export const mockCommerceConversionFunnel = [
@@ -68,11 +68,81 @@ export const mockCommerceConversionFunnel = [
 ];
 
 export const mockCommerceRevenueTrend = [
-  { month: 'Jul', revenue: 2800, orders: 12 },
-  { month: 'Aug', revenue: 3200, orders: 14 },
-  { month: 'Sep', revenue: 3600, orders: 16 },
-  { month: 'Oct', revenue: 3900, orders: 18 },
-  { month: 'Nov', revenue: 4200, orders: 21 },
+  { month: 'Jan', revenue: 40000, orders: 260 },
+  { month: 'Feb', revenue: 35000, orders: 280 },
+  { month: 'Mar', revenue: 46000, orders: 300 },
+  { month: 'Apr', revenue: 44000, orders: 270 },
+  { month: 'May', revenue: 47000, orders: 240 },
+  { month: 'Jun', revenue: 42000, orders: 250 },
+];
+
+export const mockCommerceProductVideos = [
+  {
+    id: 'video-001',
+    product: 'AeroFit Running Shoes',
+    campaign: 'Spark Ads • Mega Sale',
+    platform: 'TikTok',
+    format: 'Vertical 9:16',
+    length: '30s',
+    views: 128_000,
+    completionRate: '68%',
+    ctr: '4.4%',
+    revenue: 182_000,
+    status: 'Active',
+  },
+  {
+    id: 'video-002',
+    product: 'LumiSkin Serum Duo',
+    campaign: 'UGC Creators • Q4 Glow',
+    platform: 'Instagram Reels',
+    format: 'Vertical 9:16',
+    length: '25s',
+    views: 96_500,
+    completionRate: '61%',
+    ctr: '3.7%',
+    revenue: 134_500,
+    status: 'Learning',
+  },
+  {
+    id: 'video-003',
+    product: 'Nordic Home Diffuser',
+    campaign: 'In-feed Conversion Burst',
+    platform: 'Facebook',
+    format: 'Square 1:1',
+    length: '20s',
+    views: 84_300,
+    completionRate: '54%',
+    ctr: '2.9%',
+    revenue: 118_200,
+    status: 'Paused',
+  },
+];
+
+export const mockCommerceCreatives = [
+  {
+    id: 'creative-001',
+    name: 'Search | Product A',
+    type: 'Video',
+    reach: 78_000,
+    reactions: 820,
+    cta: 'Shop',
+  },
+  {
+    id: 'creative-002',
+    name: 'Shopping | Electronics',
+    type: 'Carousel',
+    reach: 62_000,
+    reactions: 640,
+    cta: 'View',
+  },
+  {
+    id: 'creative-003',
+    name: 'Display | Retargeting',
+    type: 'Banner',
+    reach: 54_000,
+    reactions: 420,
+    cta: 'Learn',
+  },
 ];
 
 export const mockDashboardMetrics: DashboardMetricPoint[] = [

@@ -1,7 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { User, Lock, Eye, EyeOff, LogIn, AlertCircle } from 'lucide-react';
+import { User, Lock, Eye, EyeOff, LogIn, AlertCircle, MessageCircle, Sparkles, Send } from 'lucide-react';
 import { login } from '../../services/api';
+
+type ChatMessage = {
+  id: number;
+  sender: 'user' | 'assistant';
+  text: string;
+};
 
 interface LoginFormProps {
   onForgotPassword?: () => void;
@@ -16,6 +22,17 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onForgotPassword, onRegist
   const [showPassword, setShowPassword] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
+    {
+      id: 1,
+      sender: 'assistant',
+      text: "Hi, I'm the RGA Copilot. Ask me anything about the platform before you sign in.",
+    },
+  ]);
+  const [chatInput, setChatInput] = useState('');
+  const [chatTyping, setChatTyping] = useState(false);
+  const [chatOpen, setChatOpen] = useState(true);
+  const chatScrollRef = useRef<HTMLDivElement | null>(null);
   const navigate = useNavigate();
 
   const slides = useMemo(
@@ -49,6 +66,12 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onForgotPassword, onRegist
     return () => clearTimeout(timer);
   }, [toast]);
 
+  useEffect(() => {
+    if (chatScrollRef.current) {
+      chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
+    }
+  }, [chatMessages, chatTyping]);
+
   const handleForgotPasswordClick = () => {
     if (onForgotPassword) {
       onForgotPassword();
@@ -64,6 +87,48 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onForgotPassword, onRegist
       navigate('/register');
     }
   };
+
+  const buildAssistantResponse = (prompt: string) => {
+    const normalized = prompt.toLowerCase();
+    if (normalized.includes('password')) {
+      return 'Use the “Forgot password” link and we will email you a secure reset link to your corporate inbox.';
+    }
+    if (normalized.includes('demo') || normalized.includes('feature')) {
+      return 'The RGA Dashboard unifies campaign, SEO, e-commerce, and CRM intelligence with real-time analytics in one pane.';
+    }
+    if (normalized.includes('register') || normalized.includes('onboard')) {
+      return 'Need onboarding for your squad? Tap “Request onboarding” underneath the sign-in button to notify the Success team.';
+    }
+    return 'I can guide you through platform access, data coverage, and onboarding steps—just send over your question!';
+  };
+
+  const handleChatSend = () => {
+    const trimmed = chatInput.trim();
+    if (!trimmed) return;
+    const userMessage: ChatMessage = { id: Date.now(), sender: 'user', text: trimmed };
+    setChatMessages((prev) => [...prev, userMessage]);
+    setChatInput('');
+    setChatTyping(true);
+    setTimeout(() => {
+      const response: ChatMessage = {
+        id: Date.now() + 1,
+        sender: 'assistant',
+        text: buildAssistantResponse(trimmed),
+      };
+      setChatMessages((prev) => [...prev, response]);
+      setChatTyping(false);
+    }, 800);
+  };
+
+  const handleChatInputKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      handleChatSend();
+    }
+  };
+
+  const handleToggleChat = () => setChatOpen((prev) => !prev);
+  const isSendDisabled = chatTyping || !chatInput.trim();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -269,6 +334,79 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onForgotPassword, onRegist
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+        <button
+          type="button"
+          onClick={handleToggleChat}
+          className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/60 px-4 py-2 text-sm font-semibold text-white shadow-[0_20px_50px_rgba(0,0,0,0.6)] backdrop-blur"
+          aria-expanded={chatOpen}
+        >
+          <MessageCircle className="h-4 w-4 text-orange-300" />
+          {chatOpen ? 'Hide copilot' : 'Chat with RGA Copilot'}
+        </button>
+        {chatOpen && (
+          <div className="w-[320px] rounded-[28px] border border-white/10 bg-[#040404]/95 p-5 text-white shadow-[0_40px_120px_rgba(0,0,0,0.75)] backdrop-blur-3xl">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 via-orange-400 to-amber-200 text-black shadow-lg">
+                  <Sparkles className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-base font-semibold">RGA Copilot</p>
+                  <p className="text-[11px] uppercase tracking-[0.3em] text-orange-200/80">Instant Support</p>
+                </div>
+              </div>
+              <button type="button" onClick={handleToggleChat} className="text-xs text-gray-400 hover:text-white">
+                Minimize
+              </button>
+            </div>
+            <div ref={chatScrollRef} className="mt-4 max-h-80 min-h-[220px] space-y-3 overflow-y-auto pr-1">
+              {chatMessages.map((message) => (
+                <div key={message.id} className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  <div
+                    className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm leading-relaxed shadow-lg ${
+                      message.sender === 'user'
+                        ? 'bg-gradient-to-r from-orange-500 via-orange-400 to-amber-300 text-black'
+                        : 'bg-white/5 text-white'
+                    }`}
+                  >
+                    {message.text}
+                  </div>
+                </div>
+              ))}
+              {chatTyping && (
+                <div className="flex items-center gap-2 text-xs text-orange-200">
+                  <span className="inline-flex h-2 w-2 animate-pulse rounded-full bg-orange-300" />
+                  Typing a reply...
+                </div>
+              )}
+            </div>
+            <div className="mt-4 space-y-2">
+              <label className="text-[11px] uppercase tracking-[0.3em] text-gray-400">Ask anything</label>
+              <div className="rounded-2xl border border-white/10 bg-white/5 p-3 shadow-inner">
+                <textarea
+                  value={chatInput}
+                  onChange={(event) => setChatInput(event.target.value)}
+                  onKeyDown={handleChatInputKeyDown}
+                  rows={3}
+                  placeholder="Ask about access, features, or onboarding..."
+                  className="w-full resize-none bg-transparent text-sm text-white placeholder-gray-400 focus:outline-none"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={handleChatSend}
+                disabled={isSendDisabled}
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 via-orange-400 to-amber-300 px-4 py-2 text-sm font-semibold text-black shadow-[0_15px_35px_rgba(249,115,22,0.45)] transition disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <Send className="h-4 w-4" />
+                Send to Copilot
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
